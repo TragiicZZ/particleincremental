@@ -183,6 +183,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
 .up .eff{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px;font-variant-numeric:tabular-nums}
 .up .eff b{font-weight:600}.up .eff .to{color:#7ee2a8}
 .brow{display:flex;gap:6px}
+.up .buy.long{font-size:13.5px}
 .up .buy{flex:1;position:relative;overflow:hidden;min-height:46px;padding:0 12px;white-space:nowrap}
 .bmax{min-height:46px;padding:0 12px;font-size:14px;flex:none;min-width:74px}
 .bmax:disabled{opacity:.45;cursor:not-allowed;transform:none}
@@ -612,7 +613,8 @@ function buyMilestone(i){
   setView(view);renderShop();
 }
 const MS2_SMALL=['a_collect','a_cspeed']; // these only get +5 from Milestone 2 (max 15), not +10
-const capOf=u=>u.max===Infinity||u.max===1||u.cur==='m'||u.cur==='q'?u.max:u.max+(ms(0)?5:0)+(ms(1)&&u.cur==='a'?(MS2_SMALL.includes(u.id)?5:10):0)+(ms(2)&&u.id==='smult'?5:0); // Milestone 3: +5 Spawn Rate Multiplier
+const capOf=u=>u.id==='m_energy'?(ms(2)?2:1): // Energy Catalyst level 2 needs Milestone 3
+  u.max===Infinity||u.max===1||u.cur==='m'||u.cur==='q'?u.max:u.max+(ms(0)?5:0)+(ms(1)&&u.cur==='a'?(MS2_SMALL.includes(u.id)?5:10):0)+(ms(2)&&u.id==='smult'?5:0); // Milestone 3: +5 Spawn Rate Multiplier
 const cSpeed=()=>1.5**(lv.a_cspeed||0)*(ms(0)?1.25:1); // Atomic Collection Speed
 const GMULT=2,SMULT=1.25;
 const gainMult=(l=lv.gmult)=>GMULT**l, spawnMult=(l=lv.smult)=>SMULT**l;
@@ -663,7 +665,7 @@ const UP=[
   {id:'m_gold',cur:'m',name:'Golden Chance',desc:'Golden particles appear 1% more often.',base:3,mult:2,max:9,eff:l=>`${1+l}% chance`},
   /* Automation */
   {id:'m_autoP',cur:'m',name:'Auto-Buy Particle Upgrades',desc:'Automatically buys particle upgrades, cheapest first.',base:5,mult:1,max:1,tog:'p',eff:l=>l?'Owned':'Off'},
-  {id:'m_energy',cur:'m',name:'Energy Catalyst',desc:'Triples the Energy you gain in the Particle Accelerator. Stacks with Energy Surge.',base:100,mult:1,max:1,reqMs:1,eff:l=>l?'×3 Energy':'×1 Energy'},
+  {id:'m_energy',cur:'m',name:'Energy Catalyst',desc:'Multiplies the Energy you gain in the Particle Accelerator: ×3 at level 1, ×6 at level 2. Level 2 unlocks with Milestone 3. Stacks with Energy Surge.',base:100,mult:10,max:2,reqMs:1,eff:l=>`×${[1,3,6][l]} Energy`},
   {id:'m_passive',cur:'m',name:'Passive Atoms',desc:'Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level.',base:500,mult:2.5,max:10,eff:l=>`${l}% per second`},
   {id:'m_autoA',cur:'m',name:'Auto-Buy Atom Upgrades',desc:'Automatically buys atom upgrades, cheapest first.',base:1000,mult:1,max:1,tog:'a',eff:l=>l?'Owned':'Off'},
   {id:'a_xp',cur:'a',name:'Energy Surge',desc:'Each level adds +0.5× to the Energy you gain in the Particle Accelerator (not compounding).',base:15e9,mult:3,max:10,reqMs:1,eff:l=>xf(1+.5*l)},
@@ -713,7 +715,7 @@ function refreshShop(){
     const b=document.querySelector(`[data-up="${u.id}"]`);if(!b)continue;
     const maxed=lv[u.id]>=capOf(u),c=cost(u),h=have(u),ok=!maxed&&h>=c;
     b.disabled=!ok;b.classList.toggle('ok',ok);b.classList.toggle('max',maxed);
-    setT(b.querySelector('span'),maxed?'Max Level':`Buy for ${costLabel(u,c)}`);
+    {const t=maxed?'Max Level':`Buy for ${costLabel(u,c)}`;setT(b.querySelector('span'),t);b.classList.toggle('long',t.length>20)} // long prices use a smaller font so they fit
     setW(b.querySelector('.fill'),maxed||ok?'0%':Math.min(100,h/c*100).toFixed(1)+'%');
     const m=document.querySelector(`[data-max="${u.id}"]`);
     if(m){const n=canBuy(u);m.classList.toggle('hide',maxed);m.disabled=!n;m.classList.toggle('ok',n>1);setT(m,n>1?`Max ×${n>=1000?'999+':n}`:'Max')}
@@ -1396,7 +1398,7 @@ const accW=()=>2.1; // beam speed (radians per second); constant so the rhythm n
 const accWin=()=>.15; // Perfect window each side (radians); Good is 3x wider
 let accPhaseT=performance.now(),accRate=1;
 const comboMult=()=>Math.min(3,1+.1*combo);
-const xpMult=()=>(1+.5*(lv.a_xp||0))*(lv.m_energy?3:1)*(ms(2)?2:1); // Milestone 3 x2; Energy Surge (atom upgrade) x Energy Catalyst (molecule upgrade)
+const xpMult=()=>(1+.5*(lv.a_xp||0))*[1,3,6][lv.m_energy||0]*(ms(2)?2:1); // Milestone 3 x2; Energy Surge (atom upgrade) x Energy Catalyst (molecule upgrade)
 const pct=p=>p>=.1?(p*100).toFixed(0)+'%':p>=.01?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
 function gainEnergy(e){
   acc.energy+=e;let ups=0;const was=acc.lvl;
@@ -1635,7 +1637,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.31';
+const GAME_VERSION='1.0.32';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

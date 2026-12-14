@@ -1,6 +1,14 @@
 {
-  "version": "1.0.31",
+  "version": "1.0.32",
   "notes": [
+    {
+      "version": "1.0.32",
+      "date": "December 14, 2026",
+      "changes": [
+        "Energy Catalyst has a second level: ×6 Energy (up from ×3) for 1,000 molecules. Level 2 unlocks with Milestone 3.",
+        "Long prices like \"Buy for 1,000 Molecules\" now fit on their buttons."
+      ]
+    },
     {
       "version": "1.0.31",
       "date": "December 14, 2026",
