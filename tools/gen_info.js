@@ -40,9 +40,11 @@ for (const k of ['p', 'a', 'm']) {
   }
   md += `\n### ${CUR[k]} upgrade costs by level\n\n`;
   for (const u of list.filter(u => u.max !== 1)) {
-    const top = u.max === Infinity ? 30 : u.max + extra(u);
-    const levels = [...new Set([0, 1, 2, 4, 9, 14, 19, 24, 29, 34, u.max - 1, u.max, top - 1].filter(l => l >= 0 && l < top))].sort((a, b) => a - b);
-    md += `**${u.name}**: ` + levels.map(l => `L${l + 1} ${short(costAt(u, l))}${u.max !== Infinity && l >= u.max ? ' (overcap)' : ''}`).join(' · ') + '\n\n';
+    const top = u.max === Infinity ? 50 : u.max + extra(u);
+    const show = [...new Set([...Array(Math.min(10, top)).keys(), ...Array.from({ length: Math.ceil(top / 5) }, (_, i) => i * 5 + 4), u.max === Infinity ? -1 : u.max - 1, u.max === Infinity ? -1 : u.max, top - 1].filter(l => l >= 0 && l < top))].sort((a, b) => a - b);
+    let total = 0, rows = [];
+    for (let l = 0; l < top; l++) { const c = costAt(u, l); total += c; if (show.includes(l)) rows.push(`| ${l + 1} | ${short(c)} | ${short(total)} |${u.max !== Infinity && l >= u.max ? ' overcap |' : ' |'}`); }
+    md += `#### ${u.name}\nEach level costs ×${u.mult} the previous one${u.max !== Infinity && extra(u) ? `; levels past ${u.max} are overcap (extra ×${C.OVERCAP} each)` : ''}.\n\n| Level | Cost | Total spent to reach it | |\n|---|---|---|---|\n${rows.join('\n')}\n\n`;
   }
 }
 fs.mkdirSync(path.join(ROOT, 'game-info'), { recursive: true });
