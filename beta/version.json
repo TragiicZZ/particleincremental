@@ -1,6 +1,8 @@
 {
-  "version": "1.0.13",
+  "version": "1.0.14",
   "notes": [
-    "Testers: new Performance test section in the admin menu (World tab). It shows real fps, how long the game's code takes per frame, and which graphics device is drawing the game, with switches to turn panel blur and effects off to find what is slowing things down."
+    "Collector beams are now drawn as one stretched image instead of thick soft lines, which were very slow for the graphics card at full screen. They look the same.",
+    "Floating numbers and sparkles are handed to the graphics card once instead of every frame.",
+    "Testers: the Performance test now has separate Beams, Numbers and Sparkles switches."
   ]
 }

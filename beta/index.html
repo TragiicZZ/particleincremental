@@ -549,9 +549,17 @@ function textImg(str,color,big){
   x.font=font;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=color;
   if(big){x.shadowColor='rgba(255,211,110,.8)';x.shadowBlur=12}
   x.fillText(str,w/2,h-pad-4);
-  im={c,w,h,base:h-pad-4};TXT.set(key,im);return im;
+  im={c,w,h,base:h-pad-4};TXT.set(key,im);toBitmap(c,b=>{im.c=b});return im;
 }
-function dotImg(hue){hue=Math.round(hue/5)*5;let d=DOT.get(hue);if(d)return d;d=document.createElement('canvas');d.width=d.height=Math.ceil(4*DPR);const x=d.getContext('2d');x.fillStyle=`hsl(${hue},100%,78%)`;x.fillRect(0,0,d.width,d.height);DOT.set(hue,d);return d}
+// beam cross-section: soft gold band with a bright colored core, with rounded ends; stretched along each beam
+function beamImg(hue){hue=Math.round(hue/5)*5;const key='b'+hue;let c=DOT.get(key);if(c)return c;
+  const S=4,w=24*S,h=12*S;c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.lineCap='round';x.globalAlpha=.35;x.strokeStyle='#ffd36e';x.lineWidth=9*S;x.beginPath();x.moveTo(6*S,h/2);x.lineTo(w-6*S,h/2);x.stroke();
+  x.globalAlpha=1;x.strokeStyle=`hsl(${hue},100%,85%)`;x.lineWidth=2.5*S;x.stroke();
+  DOT.set(key,c);toBitmap(c,b=>DOT.set(key,b));return c}
+// hand finished images to the graphics card once, so they are not re-sent every frame
+function toBitmap(c,done){if(window.createImageBitmap)createImageBitmap(c).then(done).catch(()=>{})}
+function dotImg(hue){hue=Math.round(hue/5)*5;let d=DOT.get(hue);if(d)return d;d=document.createElement('canvas');d.width=d.height=Math.ceil(4*DPR);const x=d.getContext('2d');x.fillStyle=`hsl(${hue},100%,78%)`;x.fillRect(0,0,d.width,d.height);DOT.set(hue,d);toBitmap(d,b=>DOT.set(hue,b));return d}
 addEventListener('resize',()=>{resize();if(mode==='play')placeAtom()});resize();
 
 /* ---------- Saves (3 slots) ---------- */
@@ -935,7 +943,7 @@ function renderAdmin(){
   if(admTab==='w')h=`<h4>Game speed</h4><div class="seg" id="speedSeg">${[1,2,5,10,25].map(x=>`<button data-sp="${x}" aria-pressed="${x===speed}">${x}×</button>`).join('')}</div>
     <h4>Particles on screen</h4><div class="arow">${btn('w20','Spawn 20')}${btn('w100','Spawn 100')}${btn('wGold','Spawn Golden')}${btn('wClear','Clear')}</div>
     <h4>Screens</h4><div class="arow">${btn('vp','Particles')}${btn('vm','Molecules')}${btn('vx','Accelerator')}</div>
-    <h4>Performance test</h4><div class="arow">${btn('pfOn',PERF.on?'Hide readout':'Show readout')}${btn('pfBlur',PERF.noBlur?'Panel blur: Off':'Panel blur: On')}${btn('pfFx',PERF.noFx?'Effects: Off':'Effects: On')}</div>`;
+    <h4>Performance test</h4><div class="arow">${btn('pfOn',PERF.on?'Hide readout':'Show readout')}${btn('pfBlur',PERF.noBlur?'Panel blur: Off':'Panel blur: On')}${btn('pfB',PERF.offB?'Beams: Off':'Beams: On')}${btn('pfT',PERF.offT?'Numbers: Off':'Numbers: On')}${btn('pfS',PERF.offS?'Sparkles: Off':'Sparkles: On')}</div>`;
   if(admTab==='s')h=`<h4>This slot</h4><div class="arow">${btn('sSave','Save now')}${btn('sExp','Export save')}${btn('sImp','Import save')}</div>
     <h4>Shortcuts</h4><div class="arow">${btn('sAll','Unlock everything')}</div>
     <p class="anote">Unlock everything: molecules, Milestone 2 and the accelerator, plus enough atoms and molecules to try every upgrade.</p>
@@ -956,7 +964,7 @@ const ACTS={
   w20:()=>{for(let i=0;i<20;i++)spawn()},w100:()=>{for(let i=0;i<100;i++)spawn()},wGold:()=>spawn(true),wClear:()=>{parts.length=0},
   pfOn:()=>{PERF.on=!PERF.on;$('perfBox').classList.toggle('hide',!PERF.on)},
   pfBlur:()=>{PERF.noBlur=!PERF.noBlur;document.body.classList.toggle('noblur',PERF.noBlur)},
-  pfFx:()=>{PERF.noFx=!PERF.noFx},
+  pfB:()=>{PERF.offB=!PERF.offB},pfT:()=>{PERF.offT=!PERF.offT},pfS:()=>{PERF.offS=!PERF.offS},
   vp:()=>setView('p'),vm:()=>setView('m'),vx:()=>setView('x'),
   sSave:()=>{save()},sExp:()=>exportSave(),sImp:()=>pickImport(slot),
   sAll:()=>{molUnlocked=true;resets=Math.max(resets,1);molTotT=Math.max(molTotT,200);molT=Math.max(molT,5000);msBought[1]=true;atomsT=Math.max(atomsT,1e8);toast('Everything unlocked')},
@@ -1199,7 +1207,7 @@ setInterval(()=>{if(!document.hidden)return;const now=performance.now(),gap=(now
 addEventListener('visibilitychange',()=>{if(!document.hidden){const now=performance.now(),gap=(now-last)/1000;if(gap>.5){last=now;catchUp(gap*speed)}}});
 /* ---------- Performance readout (beta tester tool) ----------
    Shows real frames per second, how long the game's own code takes per frame, and which graphics device draws it. */
-const PERF={on:false,noBlur:false,noFx:false,n:0,js:0,fx:0,ui:0,worst:0,prev:0,shown:0,gpu:null};
+const PERF={on:false,noBlur:false,offB:false,offT:false,offS:false,n:0,js:0,fx:0,ui:0,worst:0,prev:0,shown:0,gpu:null};
 function gpuName(){
   try{const g=document.createElement('canvas').getContext('webgl');const e=g&&g.getExtension('WEBGL_debug_renderer_info');
     return g?(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)):'WebGL unavailable'}catch(e){return 'unknown'}
@@ -1208,7 +1216,7 @@ function frame(now){
   if(!PERF.on)return frameInner(now);
   const t0=performance.now();
   if(PERF.prev){const gap=now-PERF.prev;PERF.worst=Math.max(PERF.worst,gap)}PERF.prev=now;
-  if(PERF.noFx){beams.length=texts.length=pops.length=rings.length=0}
+  if(PERF.offT)texts.length=0;if(PERF.offS)pops.length=rings.length=0;
   frameInner(now);
   PERF.js+=performance.now()-t0;PERF.n++;
   if(now-PERF.shown>=1000){
@@ -1217,7 +1225,7 @@ function frame(now){
     $('perfBox').innerHTML=`<b>${Math.round(f/secs)} fps</b>   slowest frame ${Math.round(PERF.worst)} ms\n`+
       `game code per frame: ${(PERF.js/f).toFixed(2)} ms  (effects ${(PERF.fx/f).toFixed(2)}, panel ${(PERF.ui/f).toFixed(2)})\n`+
       `on screen: ${parts.length} particles, ${texts.length} numbers, ${beams.length} beams\n`+
-      `canvas ${cv.width}×${cv.height} (scale ${DPR})   blur ${PERF.noBlur?'off':'on'}   effects ${PERF.noFx?'off':'on'}\n`+
+      `canvas ${cv.width}×${cv.height} (scale ${DPR})   blur ${PERF.noBlur?'off':'on'}   beams ${PERF.offB?'off':'on'}   numbers ${PERF.offT?'off':'on'}   sparkles ${PERF.offS?'off':'on'}\n`+
       `graphics: ${PERF.gpu}`;
     PERF.n=PERF.js=PERF.fx=PERF.ui=PERF.worst=0;PERF.shown=now;
   }
@@ -1277,9 +1285,12 @@ function frameInner(now){
   // collector beams: a soft wide stroke under a bright thin one, no blur
   ctx.lineCap='round';
   for(let i=beams.length-1;i>=0;i--){const b=beams[i];if(run)b.life-=dt;if(b.life<=0){beams.splice(i,1);continue}
-    const k=b.life/.45;
-    ctx.globalAlpha=k*.35;ctx.strokeStyle='#ffd36e';ctx.lineWidth=9*k;ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo(b.x2,b.y2);ctx.stroke();
-    ctx.globalAlpha=k;ctx.strokeStyle=hsl(b.hue,85);ctx.lineWidth=2.5*k;ctx.stroke();
+    const k=b.life/.45,dx=b.x2-b.x1,dy=b.y2-b.y1,len=Math.hypot(dx,dy);
+    if(!PERF.offB&&len>0){ // drawn as one stretched image: thick soft lines are slow for the graphics card at full screen
+      ctx.save();ctx.translate(b.x1,b.y1);ctx.rotate(Math.atan2(dy,dx));ctx.globalAlpha=k;
+      const im=beamImg(b.hue),S=4,h=12*S,y=-6*k,hh=12*k;
+      ctx.drawImage(im,0,0,6*S,h,-6*k,y,6*k,hh);ctx.drawImage(im,6*S,0,12*S,h,0,y,len,hh);ctx.drawImage(im,18*S,0,6*S,h,len,y,6*k,hh);ctx.restore()}
+    ctx.globalAlpha=k;
     ctx.drawImage(sprite(45),b.x2-14*k,b.y2-14*k,28*k,28*k)}
   ctx.globalAlpha=1;
   {const t=PERF.on?performance.now():0;drawFx(run,dt);if(PERF.on)PERF.fx+=performance.now()-t}
@@ -1583,7 +1594,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.13';
+const GAME_VERSION='1.0.14';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
