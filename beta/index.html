@@ -517,7 +517,7 @@ const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let W=0,H=0;
 function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
-addEventListener('resize',resize);resize();
+addEventListener('resize',()=>{resize();if(mode==='play')placeAtom()});resize();
 
 /* ---------- Saves (3 slots) ---------- */
 const KEY='pidle.beta.saves',SLOTS=3;
@@ -702,7 +702,9 @@ $('msList').onclick=e=>{const b=e.target.closest('[data-ms]');if(b)buyMilestone(
 $('mtabs').onclick=e=>{const b=e.target.closest('[data-mt]');if(b){mtab=b.dataset.mt;setView(view)}};
 function placeAtom(){
   const b=$('atomBtn'),wide=innerWidth>=760;
-  b.style.left=shopOpen&&wide?'calc((100% - 346px)/2)':'50%';
+  // centered on screen like the counter; nudged left only if it would slide under the Upgrades panel
+  const half=b.offsetWidth/2,maxC=innerWidth-346-16-half;
+  b.style.left=shopOpen&&wide&&innerWidth/2>maxC?Math.max(half+16,maxC)+'px':'50%';
   b.style.bottom=shopOpen&&!wide?($('shop').offsetHeight+16)+'px':'24px';
 }
 function doReset(){
@@ -1501,7 +1503,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.5';
+const GAME_VERSION='1.0.6';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

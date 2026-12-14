@@ -1,6 +1,13 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "notes": [
+    {
+      "version": "1.0.6",
+      "date": "December 14, 2026",
+      "changes": [
+        "Fixed: the atom reset button no longer shifts off-center when the Upgrades panel is open. It now lines up with your particle counter."
+      ]
+    },
     {
       "version": "1.0.5",
       "date": "December 14, 2026",
