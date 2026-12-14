@@ -33,6 +33,21 @@ jobs:
         run: |
           Rename-Item win-unpacked "Particle Incremental"
           Compress-Archive -Path "Particle Incremental" -DestinationPath Particle-Incremental-Windows.zip
+      - name: Build the Beta (tester) app
+        working-directory: app
+        shell: pwsh
+        run: |
+          '{"url":"https://tragiiczz.github.io/particleincremental/beta/"}' | Set-Content channel.json
+          Remove-Item offline -Recurse -Force
+          New-Item -ItemType Directory -Force offline | Out-Null
+          Copy-Item ../beta/index.html, ../beta/version.json, ../beta/icon-192.png, ../beta/icon-512.png offline/
+          npx electron-builder --win --x64 --publish never `
+            -c.productName="Particle Incremental Beta" -c.appId=io.github.tragiiczz.particleincremental.beta `
+            -c.extraMetadata.name=particle-incremental-beta -c.extraMetadata.productName="Particle Incremental Beta" `
+            -c.nsis.shortcutName="Particle Incremental Beta" -c.nsis.artifactName=Particle-Incremental-Beta-Setup.exe `
+            -c.directories.output=dist-beta
+          Rename-Item dist-beta/win-unpacked "Particle Incremental Beta"
+          Compress-Archive -Path "dist-beta/Particle Incremental Beta" -DestinationPath dist-beta/Particle-Incremental-Beta-Windows.zip
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -42,3 +57,5 @@ jobs:
           files: |
             app/dist/Particle-Incremental-Windows.zip
             app/dist/Particle-Incremental-Setup.exe
+            app/dist-beta/Particle-Incremental-Beta-Windows.zip
+            app/dist-beta/Particle-Incremental-Beta-Setup.exe

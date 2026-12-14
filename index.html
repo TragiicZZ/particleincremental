@@ -26,6 +26,9 @@ h1{font:700 clamp(40px,9vw,72px)/1.02 "Space Grotesk",sans-serif;margin:22px 0 8
 .card h2{margin:0 0 10px;font:600 20px "Space Grotesk",sans-serif}
 .card ol,.card ul{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;color:#dfe3ff}
 .card b{color:var(--accent)}
+.tester{border-color:rgba(255,122,122,.45);background:rgba(60,14,30,.45)}
+.dl.small{padding:12px 22px;font-size:16px;border-radius:14px}
+.alt2{color:#ffb4b4;margin-inline-start:10px;font-size:14px}
 #notes section+section{margin-top:12px}
 #notes h3{margin:0 0 6px;font:600 16px "Space Grotesk",sans-serif;color:var(--accent)}
 footer{color:#6b7199;font-size:13px;margin-top:20px}
@@ -42,6 +45,12 @@ footer{color:#6b7199;font-size:13px;margin-top:20px}
 <p class="meta">Version <span id="ver">1.0.0</span> · Windows 10 or 11 · Zip folder, about 100 MB</p>
 <p class="alt">Prefer something else? <a href="https://github.com/TragiicZZ/particleincremental/releases/latest/download/Particle-Incremental-Setup.exe">Installer</a> · <a href="download/Particle-Incremental-Portable.exe" download>Single-file version</a></p>
 
+<div class="card tester" id="tester" hidden>
+  <h2>Tester Version (Beta)</h2>
+  <p style="margin:0 0 12px;color:#dfe3ff">Gets every change first, with the admin menu always on. It installs as <b>Particle Incremental Beta</b>, with its own saves, separate from the main game.</p>
+  <p style="margin:0"><a class="dl small" href="https://github.com/TragiicZZ/particleincremental/releases/latest/download/Particle-Incremental-Beta-Windows.zip">Download Beta (zip)</a> <a class="alt2" href="https://github.com/TragiicZZ/particleincremental/releases/latest/download/Particle-Incremental-Beta-Setup.exe">or the Beta installer</a></p>
+  <div id="betaNotes" style="margin-top:14px"></div>
+</div>
 <div class="card">
   <h2>How to play</h2>
   <ol>
@@ -60,6 +69,10 @@ footer{color:#6b7199;font-size:13px;margin-top:20px}
 {
   // clean up the old root offline helper from before the game moved to play/
   if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(!r.scope.includes('/play/'))r.unregister()}));
+  // testers: add #dev to the address to see the beta downloads
+  if(location.hash==='#dev'){const t=document.getElementById('tester');t.hidden=false;
+    fetch('beta/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{document.getElementById('betaNotes').innerHTML=`<p style="margin:0;color:var(--dim);font-size:14px">Beta is on version ${String(j.version).replace(/[<>&"']/g,'')}</p>`}).catch(()=>{})}
+  addEventListener('hashchange',()=>location.reload());
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   fetch('play/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
     document.getElementById('ver').textContent=j.version;

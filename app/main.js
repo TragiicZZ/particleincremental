@@ -3,7 +3,7 @@
 // the game's own offline cache keeps it playable without internet, and a bundled copy is the last fallback.
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
-const GAME_URL = 'https://tragiiczz.github.io/particleincremental/play/';
+const GAME_URL = require('./channel.json').url; // play/ for the main app, beta/ for the tester app
 
 function createWindow() {
   const win = new BrowserWindow({

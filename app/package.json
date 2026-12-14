@@ -14,6 +14,7 @@
     "productName": "Particle Incremental",
     "files": [
       "main.js",
+      "channel.json",
       "offline/**"
     ],
     "electronLanguages": [

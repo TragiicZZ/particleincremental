@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle Incremental Beta</title>
+<meta name="claude:search" content="Particle Incremental is an incremental idle game where glowing particles pop into existence across a deep blue nebula and fade away after a few seconds, and the player taps or clicks them to collect them, then spends particles on upgrades. At 10,000 particles a glowing atom button lets the player reset for atoms, with an animated first-atom scene and an Atoms upgrade tab. It opens on a polished title screen with the game name, a Play button that continues the last save, and a Load Game menu with three save slots. In game a glass top bar shows the particle count and a pause menu to save or quit. Similar to clicker and incremental games.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#060718">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060718;--ink:#f1f3ff;--dim:#9ba2cc;--faint:#6b7199;--glow:#8fd8ff;--accent:#ffd36e;--danger:#ff7a7a;--panel:rgba(14,16,42,.78);--line:rgba(160,200,255,.16);--line2:rgba(160,200,255,.32)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse 80% 60% at 20% 10%,#1a1450 0%,transparent 60%),radial-gradient(ellipse 70% 60% at 85% 90%,#0b2a52 0%,transparent 60%),var(--bg)}
+h1,h2,.display{font-family:"Space Grotesk",system-ui,sans-serif}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 16px/1 Inter,sans-serif;color:var(--ink);cursor:pointer;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:14px;min-height:48px;padding:0 22px;transition:background .15s,border-color .15s,transform .1s,box-shadow .2s}
+.btn:hover{background:rgba(143,216,255,.12);border-color:var(--glow)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn.primary{background:linear-gradient(180deg,#ffe18f,#ffc94a);color:#231800;border-color:transparent;box-shadow:0 8px 30px -8px rgba(255,201,74,.6)}
+.btn.primary:hover{box-shadow:0 10px 36px -6px rgba(255,201,74,.8);background:linear-gradient(180deg,#ffe9a8,#ffd166)}
+.btn.danger{color:var(--danger);border-color:rgba(255,122,122,.35)}
+.btn.danger:hover{background:rgba(255,122,122,.12);border-color:var(--danger)}
+.btn.solid-danger{background:#e5484d;border-color:transparent;color:#fff}
+.btn.solid-danger:hover{background:#f05a5f}
+.btn.icon{width:44px;min-height:44px;padding:0;border-radius:12px}
+.btn.lg{min-height:58px;font-size:18px;border-radius:16px}
+.screen{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.overlay{background:rgba(4,5,16,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .2s ease}
+@keyframes fade{from{opacity:0}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(460px,100%);text-align:start;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 80px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);animation:rise .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.phead h2{margin:0;font-size:24px;line-height:1.15;font-weight:600}
+.sub{margin:4px 0 0;color:var(--dim);font-size:14px}
+</style>
+
+<canvas id="c"></canvas>
+<div class="vignette"></div>
+
+<!-- Title -->
+<style>
+#title .logo{width:92px;height:92px;margin-bottom:18px;filter:drop-shadow(0 0 24px rgba(143,216,255,.55));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+#title h1{font-size:clamp(46px,11vw,92px);line-height:1;margin:0;font-weight:700;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 30%,#a9e2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#title .tag{margin:12px 0 40px;color:var(--dim);font-size:17px}
+.menu{display:flex;flex-direction:column;gap:12px;width:min(300px,100%)}
+#continueInfo{font-size:14px;color:var(--dim);margin:2px 0 6px;min-height:21px}
+.foot{position:fixed;bottom:16px;left:20px;right:20px;display:flex;justify-content:space-between;color:var(--faint);font-size:13px;z-index:3;pointer-events:none}
+kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6px;padding:1px 6px;color:var(--dim)}
+</style>
+<section id="title" class="screen">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><radialGradient id="lg"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8fd8ff"/><stop offset="1" stop-color="#8fd8ff" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="url(#lg)" opacity=".35"/>
+    <ellipse cx="50" cy="50" rx="40" ry="14" fill="none" stroke="#8fd8ff" stroke-opacity=".55" stroke-width="2" transform="rotate(-30 50 50)"/>
+    <ellipse cx="50" cy="50" rx="40" ry="14" fill="none" stroke="#ffd36e" stroke-opacity=".5" stroke-width="2" transform="rotate(30 50 50)"/>
+    <circle cx="50" cy="50" r="10" fill="#fff"/>
+    <circle cx="84" cy="30" r="4" fill="#ffd36e"/><circle cx="16" cy="30" r="3.5" fill="#8fd8ff"/>
+  </svg>
+  <h1>Particle Incremental</h1>
+  <p class="tag" style="margin:6px 0 0;color:#ff9a9a;font-weight:600">Beta · Tester Version</p>
+  <p class="tag">Catch what falls. Build what grows.</p>
+  <div class="menu">
+    <button class="btn primary lg" id="playBtn"><svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg><span id="playLabel">Play</span></button>
+    <div id="continueInfo"></div>
+    <button class="btn" id="loadBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Load Game</button>
+  </div>
+</section>
+<div class="foot" id="foot"><span id="verLabel">Version</span><span><kbd>Esc</kbd> Pause</span></div>
+
+<!-- Save slots -->
+<style>
+.slots{display:flex;flex-direction:column;gap:10px}
+.slot{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);cursor:pointer;transition:background .15s,border-color .15s;width:100%;text-align:start;font:inherit;color:inherit}
+.slot:hover{background:rgba(143,216,255,.08);border-color:var(--line2)}
+.slot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slot .num{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 18px "Space Grotesk",sans-serif;background:rgba(143,216,255,.12);color:var(--glow);flex:none}
+.slot.empty .num{background:rgba(255,255,255,.04);color:var(--faint)}
+.slot .info{flex:1;display:flex;flex-direction:column;gap:2px}
+.slot .info b{font-weight:600;font-size:16px}
+.slot .info span{color:var(--dim);font-size:14px}
+.slot .last{font-size:12px;font-weight:600;color:var(--accent);border:1px solid rgba(255,211,110,.35);border-radius:999px;padding:2px 8px;margin-inline-start:6px;vertical-align:1px}
+.row{display:flex;align-items:center;gap:8px}
+.row .slot{flex:1}
+</style>
+<section id="slotsScreen" class="screen overlay hide">
+  <div class="panel" role="dialog" aria-labelledby="slotsTitle">
+    <div class="phead">
+      <div><h2 id="slotsTitle">Load Game</h2><p class="sub">Choose a save to continue, or an empty slot to start fresh.</p></div>
+      <button class="btn icon" id="backBtn" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="slots" id="slotList"></div>
+    <button class="btn" id="impSlotBtn" style="width:100%;margin-top:12px"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save File</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<!-- Pause -->
+<style>
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.stat span{display:block;font-size:13px;color:var(--dim)}
+.stat b{font:600 20px "Space Grotesk",sans-serif}
+.stack{display:flex;flex-direction:column;gap:10px}
+</style>
+<section id="pause" class="screen overlay hide">
+  <div class="panel" role="dialog" aria-labelledby="pauseTitle">
+    <div class="phead"><div><h2 id="pauseTitle">Paused</h2><p class="sub" id="pauseSub"></p></div></div>
+    <div class="stats">
+      <div class="stat"><span>Particles</span><b id="pCount">0</b></div>
+      <div class="stat"><span>Time Played</span><b id="pTime">0m</b></div>
+    </div>
+    <div class="stack">
+      <button class="btn primary" id="resumeBtn"><svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>Resume</button>
+      <button class="btn" id="saveBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>Save Game</button>
+      <button class="btn" id="quitBtn"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Save and Quit to Title</button>
+      <div class="row" style="gap:10px"><button class="btn" id="expBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Export Save</button><button class="btn" id="impBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Confirm -->
+<section id="confirm" class="screen overlay hide" style="z-index:6">
+  <div class="panel" role="alertdialog" aria-labelledby="cTitle" style="width:min(400px,100%)">
+    <h2 id="cTitle" style="margin:0 0 8px;font-size:22px"></h2>
+    <p id="cText" style="margin:0 0 20px;color:var(--dim)"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="cNo">Cancel</button><button class="btn solid-danger" id="cYes"></button></div>
+  </div>
+</section>
+
+<!-- In-game HUD -->
+<style>
+#bar{position:fixed;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:14px 16px}
+#bar .glass{background:rgba(12,14,40,.6);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#menuBtn{justify-self:start;background:rgba(12,14,40,.6)}
+.counter{display:flex;flex-direction:column;align-items:center;padding:8px 26px 10px;border-radius:18px!important;text-align:center}
+.counter .crow{display:flex;align-items:center;gap:10px}
+.counter .dot{flex:none;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff 25%,var(--glow) 60%,transparent 72%);box-shadow:0 0 14px var(--glow)}
+#count{font:700 clamp(26px,6vw,36px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.counter small{color:var(--dim);font-size:13px;font-weight:500;line-height:1.3}
+.counter .rate{color:#7ee2a8;font-weight:600;font-variant-numeric:tabular-nums}
+.counter .atoms{margin-top:2px;font:600 14px Inter,sans-serif;color:#d9b3ff}
+.tabs{display:flex;gap:4px;margin:0 14px 10px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.tabs button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--dim);font:600 14px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:rgba(143,216,255,.16);color:var(--ink)}
+.tabs button[data-tab=a][aria-selected=true]{background:rgba(196,139,255,.22);color:#ecd7ff}
+.tabs span{color:#d9b3ff;font-weight:500}
+.up.atom{border-color:rgba(196,139,255,.3);background:rgba(196,139,255,.05)}
+.up.atom .lv{color:#d9b3ff}
+.up.atom .buy.ok{background:linear-gradient(180deg,#e2c0ff,#b77cf5);color:#1d0636}
+.btn.atomy{background:linear-gradient(180deg,#e2c0ff,#b77cf5);color:#1d0636;border-color:transparent}
+.counter .auto{margin-top:4px;font-size:12px;font-weight:600;color:var(--accent);background:rgba(255,211,110,.1);border:1px solid rgba(255,211,110,.25);border-radius:999px;padding:1px 10px}
+#slotBadge{justify-self:end;padding:8px 14px;font-size:14px;color:var(--dim);font-weight:500}
+#hint{position:fixed;top:132px;left:0;right:0;text-align:center;z-index:2;pointer-events:none;transition:opacity .6s}
+#shop{position:fixed;z-index:2;display:flex;flex-direction:column;background:rgba(12,14,40,.72);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
+#shop .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 10px 18px}
+#shop h2{margin:0;font-size:20px;font-weight:600}
+#shop .shead p{margin:0;font-size:13px;color:var(--dim)}
+#upList{display:flex;flex-direction:column;gap:10px;padding:4px 14px 14px;overflow-y:auto}
+#shopToggle svg{transition:transform .2s}
+.up{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.03)}
+.up .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.up h3{margin:0;font:600 17px "Space Grotesk",sans-serif}
+.up .lv{font-size:13px;color:var(--accent);font-weight:600;white-space:nowrap}
+.up p{margin:4px 0 10px;font-size:14px;color:var(--dim)}
+.up .eff{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.up .eff b{font-weight:600}.up .eff .to{color:#7ee2a8}
+.brow{display:flex;gap:6px}
+.up .buy{flex:1;position:relative;overflow:hidden;min-height:46px;padding:0 12px;white-space:nowrap}
+.bmax{min-height:46px;padding:0 12px;font-size:14px;flex:none;min-width:74px}
+.bmax:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.bmax:disabled:hover{background:rgba(255,255,255,.04);border-color:var(--line2)}
+.up .bmax.ok{border-color:var(--accent);color:var(--accent)}
+.up.atom .bmax.ok{border-color:#c48bff;color:#e2c0ff}
+.up .buy .fill{position:absolute;inset:0 auto 0 0;background:rgba(143,216,255,.14);transition:width .2s;pointer-events:none}
+.up .buy span{position:relative}
+.up .buy:disabled{cursor:not-allowed;color:var(--dim);transform:none}
+.up .buy:disabled:hover{background:rgba(255,255,255,.04);border-color:var(--line2)}
+.up .buy.ok{background:linear-gradient(180deg,#ffe18f,#ffc94a);color:#231800;border-color:transparent}
+.up .buy.max{color:var(--accent)}
+.up.locked{opacity:.7;border-style:dashed}.up.locked .lv{color:var(--dim)}
+.req span{font-size:14px;display:block;margin-bottom:8px}.req .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.req .bar i{display:block;height:100%;background:var(--glow);border-radius:99px}.req small{display:block;margin-top:6px;font-size:13px;color:var(--dim)}
+#shop.closed{display:none}
+@media(min-width:760px){#shop{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
+@media(max-width:759px){#shop{left:0;right:0;bottom:0;max-height:48vh;border-radius:22px 22px 0 0;border-bottom:0}}
+.grp{display:flex;gap:8px;align-items:center}.grp.end{justify-self:end}
+#bar .grp .btn{background:rgba(12,14,40,.6)}
+#upBtn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#adminBtn[aria-pressed=true]{border-color:var(--glow);color:var(--glow)}
+#admin{position:fixed;z-index:4;top:84px;left:16px;width:min(320px,calc(100% - 32px));max-height:calc(100% - 100px);display:flex;flex-direction:column;background:rgba(12,14,40,.9);border:1px solid var(--line2);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
+#admin .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 6px 18px}
+#admin h2{margin:0;font-size:20px;font-weight:600}#admin .shead p{margin:0;font-size:13px;color:var(--dim)}
+.abody{padding:4px 18px 18px;overflow-y:auto}
+.abody h4{margin:14px 0 8px;font:600 14px Inter,sans-serif;color:var(--dim)}
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.arow{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.agrid .btn.sm{padding:0 4px}
+#amt{flex:1;min-width:90px;height:40px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px}
+#amt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.aup{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.aup span{flex:1;font-size:14px}.aup b{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+.aup .btn.sm{width:40px;padding:0}
+.alabel{flex:1;font-size:14px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--dim);font:600 14px Inter,sans-serif;min-height:38px;padding:0 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--glow);color:#06101e}
+@media(max-width:600px){#upBtn .lbl{display:none}#upBtn{width:44px;padding:0}}
+#hint span{background:rgba(12,14,40,.6);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:14px;color:var(--dim)}
+@media(max-width:480px){#slotBadge{display:none}#bar{grid-template-columns:auto 1fr auto}#bar .counter{justify-self:center}}
+</style>
+<div id="game" class="hide">
+  <div id="bar">
+    <div class="grp">
+      <button class="btn icon" id="menuBtn" aria-label="Pause menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="btn icon" id="adminBtn" aria-label="Admin panel" title="Admin Panel ( ` )"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
+      <div class="nav hide" id="nav" role="tablist" aria-label="Screens">
+        <button data-view="p" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="5" cy="6" r="2" fill="currentColor" opacity=".6"/><circle cx="19" cy="17" r="2" fill="currentColor" opacity=".6"/></svg><span class="lbl">Particles</span></button>
+        <button data-view="m" role="tab"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M24 24 10 14M24 24 38 14M24 24v16"/></g><circle cx="24" cy="24" r="7" fill="currentColor"/><circle cx="10" cy="14" r="5" fill="currentColor" opacity=".8"/><circle cx="38" cy="14" r="5" fill="currentColor" opacity=".8"/><circle cx="24" cy="40" r="5" fill="currentColor" opacity=".8"/></svg><span class="lbl">Molecules</span></button>
+        <button data-view="x" role="tab" class="hide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="2.4" fill="currentColor" stroke="none"/></svg><span class="lbl">Accelerator</span></button>
+      </div>
+    </div>
+    <div class="glass counter"><div class="crow"><div class="dot"></div><div id="count">0</div></div><small>Particles <span id="cRate" class="rate"></span></small><span class="atoms hide" id="cAtoms"></span><span class="mols hide" id="cMols"></span><span class="auto hide" id="cAuto"></span></div>
+    <div class="grp end">
+      <div class="glass" id="slotBadge"></div>
+      <button class="btn" id="upBtn" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="lbl">Upgrades</span></button>
+    </div>
+  </div>
+  <aside id="admin" class="hide" aria-label="Admin panel">
+    <div class="shead"><div><h2>Admin Panel</h2><p>Testing tools. Press ` to toggle.</p></div>
+      <button class="btn icon" id="adminClose" aria-label="Close admin panel"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="abody">
+      <h4>Particles</h4>
+      <div class="agrid" id="addBtns"></div>
+      <div class="arow"><input id="amt" type="number" inputmode="numeric" min="0" placeholder="Amount" aria-label="Amount"><button class="btn sm" id="addAmt">Add</button><button class="btn sm" id="setAmt">Set</button></div>
+      <h4>Upgrades</h4>
+      <div id="adminUps"></div>
+      <div class="arow"><button class="btn sm" id="maxUps">Max All</button><button class="btn sm danger" id="resetUps">Reset All</button></div>
+      <h4>Atoms</h4>
+      <div class="arow"><button class="btn sm" id="addAtom1">+1 Atom</button><button class="btn sm" id="addAtom10">+10 Atoms</button><button class="btn sm" id="atoms1M">Atoms to 1M</button><button class="btn sm" id="setAtoms">Set Atoms to Amount</button><button class="btn sm" id="replayCine">Replay Intro</button></div>
+      <h4>Accelerator</h4>
+      <div class="arow"><button class="btn sm" id="addEnergy">+100 Energy</button><button class="btn sm" id="addLvl">+1 Level</button><button class="btn sm danger" id="lvlZero">Level to 0</button></div>
+      <h4>Molecules</h4>
+      <div class="arow"><button class="btn sm" id="maxAtomGain">Reach 1M Atom Reset</button><button class="btn sm" id="replayMol">Replay Intro</button><button class="btn sm danger" id="lockMol">Lock</button></div>
+      <div class="arow"><button class="btn sm" id="addMol">+1 Molecule</button><button class="btn sm" id="zeroMol">Molecules to 0</button></div>
+      <h4>World</h4>
+      <div class="arow"><button class="btn sm" id="burst">Spawn 20 Particles</button><button class="btn sm" id="goldP">Spawn Golden</button><button class="btn sm" id="clearP">Clear</button></div>
+      <div class="arow"><span class="alabel">Game Speed</span><div class="seg" id="speedSeg"></div></div>
+    </div>
+  </aside>
+  <div id="hint"><span>Tap the particles before they fade away.</span></div>
+  <style>
+  #atomBtn{position:fixed;z-index:3;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 24px 8px 10px;border-radius:999px;border:1px solid rgba(214,160,255,.6);background:radial-gradient(circle at 25% 50%,rgba(190,110,255,.45),rgba(40,16,80,.88) 70%);color:#fff;font:inherit;cursor:pointer;text-align:start;box-shadow:0 0 30px rgba(190,110,255,.45);animation:apulse 2s ease-in-out infinite,apop .5s cubic-bezier(.2,1.4,.4,1)}
+  #atomBtn:hover{box-shadow:0 0 46px rgba(200,130,255,.75)}
+  #atomBtn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  #atomBtn svg{width:46px;height:46px;color:#e7c6ff;flex:none;filter:drop-shadow(0 0 8px #c48bff);animation:spin 6s linear infinite}
+  #atomBtn b{display:block;font:600 17px "Space Grotesk",sans-serif}
+  #atomBtn small{display:block;font-size:13px;color:#d8c2f5}
+  #atomBtn b,#atomBtn small{white-space:nowrap}
+  @media(max-width:480px){#atomBtn{padding:6px 18px 6px 8px;gap:8px}#atomBtn svg{width:36px;height:36px}#atomBtn b{font-size:15px}#atomBtn small{font-size:12px}}
+  @keyframes apulse{50%{box-shadow:0 0 50px rgba(190,110,255,.7)}}
+  @keyframes apop{from{opacity:0;transform:translateX(-50%) scale(.6)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #atomBtn.ready{border-color:#7ff5d0;background:radial-gradient(circle at 25% 50%,rgba(90,240,200,.5),rgba(10,50,60,.92) 70%);animation:rpulse 1.1s ease-in-out infinite,apop .5s cubic-bezier(.2,1.4,.4,1)}
+  #atomBtn.ready svg{color:#b9ffe9;filter:drop-shadow(0 0 10px #5af0c8);animation-duration:1.5s}
+  #atomBtn.ready small{color:#b9ffe9;font-weight:600}
+  #atomBtn.capped{cursor:not-allowed;animation:apop .5s cubic-bezier(.2,1.4,.4,1);box-shadow:none;border-color:rgba(214,160,255,.3);background:rgba(30,16,56,.85);filter:saturate(.5)}
+  #atomBtn.capped svg{animation:none;opacity:.6;filter:none}
+  #atomBtn.capped small{color:#c9b7e0}
+  @keyframes rpulse{0%,100%{box-shadow:0 0 30px rgba(90,240,200,.5);transform:translateX(-50%) scale(1)}50%{box-shadow:0 0 70px rgba(90,240,200,.95),0 0 0 6px rgba(90,240,200,.15);transform:translateX(-50%) scale(1.05)}}
+  .nav{display:flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:14px;background:rgba(12,14,40,.6)}
+  .nav button{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:0;border-radius:11px;background:none;color:var(--dim);font:600 14px Inter,sans-serif;cursor:pointer}
+  .nav button svg{width:18px;height:18px}
+  .nav button[aria-selected=true]{background:rgba(143,216,255,.16);color:var(--ink)}
+  .nav button[data-view=m][aria-selected=true]{background:rgba(90,240,200,.18);color:#b9ffe9}
+  .nav button:focus-visible{outline:2px solid var(--accent)}
+  @media(max-width:700px){.nav .lbl{display:none}.nav button{padding:0 10px}}
+  @media(max-width:520px){.nav{position:fixed;top:122px;left:50%;transform:translateX(-50%);z-index:3}}
+  #molView{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 24px 48px;text-align:center;pointer-events:none}
+  #accView{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 24px 48px;text-align:center;pointer-events:none}
+  #molView .card{pointer-events:auto;background:rgba(10,30,40,.6);border:1px solid rgba(90,240,200,.25);border-radius:22px;padding:22px 26px;max-width:460px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #accView .card{pointer-events:auto;background:rgba(10,30,40,.6);border:1px solid rgba(90,240,200,.25);border-radius:22px;padding:22px 26px;max-width:460px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #molView h2{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;background:linear-gradient(180deg,#fff 30%,#9ff7dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #accView h2{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;background:linear-gradient(180deg,#fff 30%,#9ff7dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #molCount{font:700 22px "Space Grotesk",sans-serif;color:#b9ffe9;margin:6px 0 8px}
+  #molView p{margin:0;color:#a9cfc4;font-size:15px}
+  #accView p{margin:0;color:#a9cfc4;font-size:15px}
+  #molView h2#molCount{font-size:clamp(28px,5vw,40px);margin:0 0 4px}
+  #accView h2#accLvlBig{font-size:clamp(28px,5vw,40px);margin:0 0 4px}
+  #molPanel{pointer-events:auto;position:fixed;display:flex;flex-direction:column;text-align:start;background:rgba(8,26,34,.78);border:1px solid rgba(90,240,200,.25);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
+  #accPanel{pointer-events:auto;position:fixed;display:flex;flex-direction:column;text-align:start;background:rgba(8,26,34,.78);border:1px solid rgba(90,240,200,.25);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
+  #molPanel .mhead{padding:16px 18px 6px}
+  #accPanel .mhead{padding:16px 18px 6px}
+  #molPanel .mhead h2{margin:0;font-size:20px;font-weight:600;background:none;-webkit-background-clip:initial;background-clip:initial;color:#d8fff3}
+  #accPanel .mhead h2{margin:0;font-size:20px;font-weight:600;background:none;-webkit-background-clip:initial;background-clip:initial;color:#d8fff3}
+  #molPanel .mhead p{font-size:13px;margin-top:2px}
+  #accPanel .mhead p{font-size:13px;margin-top:2px}
+  #molPanel .mbody{padding:6px 14px 16px;overflow-y:auto}
+  #accPanel .mbody{padding:6px 14px 16px;overflow-y:auto}
+  #molUpList{display:flex;flex-direction:column;gap:10px}
+  #accUpList{display:flex;flex-direction:column;gap:10px}
+  .mlist{list-style:none;margin:6px 0 12px;padding:12px 14px;border:1px solid rgba(90,240,200,.18);border-radius:14px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px;font-size:14px}
+  .mlist li{display:flex;gap:10px;align-items:baseline;color:#c9e6de}
+  .mlist li::before{flex:none;font-weight:700;width:14px;text-align:center}
+  .mlist .gain::before{content:"+";color:#7ff5d0}
+  .mlist .lose::before{content:"−";color:#ff9a9a}
+  .mbtn{width:100%}
+  .mtabs{margin:4px 14px 8px}
+  .mtabs button[aria-selected=true]{background:rgba(90,240,200,.18);color:#b9ffe9}
+  .mgain{border:1px solid rgba(90,240,200,.25);border-radius:14px;padding:14px;background:rgba(90,240,200,.06);margin:4px 0 10px}
+  .mgain span{display:block;font-size:13px;color:#a9cfc4}
+  .mgain b{display:block;font:700 26px "Space Grotesk",sans-serif;color:#d8fff3;line-height:1.2}
+  .mgain small{display:block;font-size:13px;color:#a9cfc4;margin:2px 0 10px}
+  .mgain .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .mgain .bar i{display:block;height:100%;width:0;background:#5af0c8;transition:width .3s}
+  .lv .oc{font-size:11px;font-weight:700;color:#ff9a9a;border:1px solid rgba(255,122,122,.4);border-radius:99px;padding:1px 6px;margin-inline-end:4px;vertical-align:1px}
+  .up.mol{border-color:rgba(90,240,200,.3);background:rgba(90,240,200,.05)}
+  .up.mol .lv{color:#7ff5d0}
+  .up.mol .buy.ok{background:linear-gradient(180deg,#b9ffe9,#4fe0b6);color:#032a20}
+  .up.mol .bmax.ok{border-color:#5af0c8;color:#b9ffe9}
+  .btn.tog{width:100%;justify-content:flex-start;gap:12px;min-height:46px;color:var(--dim)}
+  .tog .sw{width:40px;height:24px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .2s}
+  .tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#cfd6f5;transition:transform .2s}
+  .tog.on{color:#b9ffe9;border-color:#5af0c8}
+  .acfg{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
+  .mini{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px 0 4px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--dim);font:600 13px Inter,sans-serif;cursor:pointer}
+  .mini .sw{width:30px;height:18px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;flex:none}
+  .mini .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#cfd6f5;transition:transform .15s}
+  .mini.on{color:var(--ink);border-color:var(--line2)}.mini.on .sw{background:#4fe0b6}.mini.on .sw::after{transform:translateX(12px);background:#fff}
+  .pri{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .pri button{min-height:34px;padding:0 10px;border:0;background:none;color:var(--dim);font:600 12px Inter,sans-serif;cursor:pointer}
+  .pri button[aria-pressed=true]{background:rgba(143,216,255,.18);color:var(--ink)}
+  .pri button:disabled{opacity:.4;cursor:default}
+  .mini:focus-visible,.pri button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .tog.on .sw{background:#4fe0b6}.tog.on .sw::after{transform:translateX(16px);background:#fff}
+  .counter .mols{font:600 14px Inter,sans-serif;color:#9ff7dc}
+  .nav button[data-view=x][aria-selected=true]{background:rgba(255,200,90,.18);color:#ffe3a3}
+  #accPanel{border-color:rgba(255,200,90,.28)}
+  .atabs button[aria-selected=true]{background:rgba(255,200,90,.18);color:#ffe3a3}
+  .btn.acc{background:linear-gradient(90deg,#7fd3ff,#ffd36e);color:#1a1300;border-color:transparent;font-size:18px;min-height:56px}
+  .btn.acc:disabled{opacity:.5;cursor:not-allowed}
+  .feed{display:block;margin:4px 0 12px;font-size:14px;color:#cfd6f5}
+  .feed input{width:100%;margin-top:8px;accent-color:#ffd36e;height:28px}
+  .odds{border:1px solid rgba(255,200,90,.22);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:#e8dcc0;display:flex;flex-direction:column;gap:6px}
+  .odds b{color:#ffe3a3}
+  .last{min-height:21px;margin:10px 2px 0;font-size:14px;color:#cfd6f5;text-align:center}
+  .up.q{border-color:rgba(255,200,90,.3);background:rgba(255,200,90,.05)}
+  .up.q .lv{color:#ffd36e}
+  .up.q .buy.ok{background:linear-gradient(90deg,#7fd3ff,#ffd36e);color:#1a1300}
+  .lvl{border:1px solid rgba(255,200,90,.3);border-radius:14px;padding:14px;background:rgba(255,200,90,.06);margin:4px 0 12px}
+  .lvtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .lvtop b{font:700 26px "Space Grotesk",sans-serif;color:#ffe3a3}
+  .lvtop span{font-size:14px;color:#e8dcc0;font-variant-numeric:tabular-nums}
+  .xpbar{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 8px}
+  .xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd3ff,#ffd36e);border-radius:99px;transition:width .25s}
+  .lvl small{font-size:13px;color:#cfd6f5}
+  .disc{display:flex;gap:14px;align-items:center;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+  .disc .gem{width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center}
+  .disc.off .gem{background:rgba(255,255,255,.06);color:var(--faint);font:700 20px "Space Grotesk",sans-serif}
+  .disc h4{margin:0;font:600 16px "Space Grotesk",sans-serif}
+  .disc p{margin:2px 0 0;font-size:13px;color:var(--dim)}
+  .disc.off h4{color:var(--dim)}
+  .mbtn:disabled{background:rgba(255,255,255,.05);border:1px dashed rgba(90,240,200,.35);color:#a9cfc4;cursor:not-allowed;transform:none;box-shadow:none}
+  .ms{border:1px solid rgba(90,240,200,.2);border-radius:16px;padding:14px;background:rgba(255,255,255,.03);margin-bottom:10px}
+  .ms.done{border-color:rgba(127,245,208,.6);background:rgba(90,240,200,.08)}
+  .ms .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .ms h4{margin:0;font:600 16px "Space Grotesk",sans-serif;color:#eafff8}
+  .ms .st{font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap}
+  .ms.done .st{color:#7ff5d0}
+  .ms .need{font-size:13px;color:#a9cfc4;margin:2px 0 8px}
+  .ms .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:10px}
+  .ms .bar i{display:block;height:100%;background:#5af0c8}
+  .ms .msbuy{margin-top:12px}
+  .ms ul{margin:0;padding:0 0 0 18px;font-size:14px;color:#c9e6de;display:flex;flex-direction:column;gap:3px}
+  .ms.soon{border-style:dashed;opacity:.6;text-align:center;font-size:14px;color:#a9cfc4}
+  @media(min-width:760px){#molView{padding-right:362px}#molPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
+  @media(min-width:760px){#accView{padding-right:362px}#accPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
+  @media(max-width:759px){#molView .card{display:none}#molPanel{left:0;right:0;bottom:0;max-height:52vh;border-radius:22px 22px 0 0;border-bottom:0}}
+  @media(max-width:759px){#accView .card{display:none}#accPanel{left:0;right:0;bottom:0;max-height:52vh;border-radius:22px 22px 0 0;border-bottom:0}}
+  </style>
+  <section id="accView" class="hide" aria-label="Particle Accelerator">
+    <div class="card">
+      <h2 id="accLvlBig">Level 0</h2>
+      <p>Click, tap or press Space the moment the beams meet in an Impact zone.</p>
+    </div>
+    <aside id="accPanel" aria-label="Particle Accelerator">
+      <div class="mhead"><h2>Particle Accelerator</h2><p>Time your collisions to gain Energy and level up.</p></div>
+      <div class="mbody">
+        <div class="lvl">
+          <div class="lvtop"><b id="accLvl">Level 0</b><span id="accXp">0 / 10 Energy</span></div>
+          <div class="xpbar"><i id="accBar"></i></div>
+          <small id="accNext">Next level: +5% particle gain</small>
+        </div>
+        <div class="odds" id="accInfo"></div>
+        <button class="btn acc mbtn" id="collideBtn">Collide</button>
+        <p class="last" id="accLast"></p>
+        <div class="odds"><div>Level bonus right now: <b id="accBonus">+0% particle gain</b></div><div>Levels are permanent and survive every reset.</div></div>
+      </div>
+    </aside>
+  </section>
+  <section id="molView" class="hide" aria-label="Molecules">
+    <div class="card">
+      <h2 id="molCount">0 Molecules</h2>
+      <p>Bond your atoms into molecules to reach milestones.</p>
+    </div>
+    <aside id="molPanel" aria-label="Molecules">
+      <div class="mhead"><h2>Molecules</h2><p id="molSub">0.0 molecules to spend</p></div>
+      <div class="tabs mtabs" id="mtabs" role="tablist"><button data-mt="r" role="tab">Reset</button><button data-mt="u" role="tab">Upgrades</button><button data-mt="s" role="tab">Milestones</button></div>
+      <div class="mbody">
+        <div id="mt-r">
+          <div class="mgain"><span>A molecule reset gives</span><b id="molGain">+0.0 Molecules</b><small id="molNext"></small><div class="bar"><i id="molBar"></i></div></div>
+          <ul class="mlist">
+            <li class="lose">Resets your particles and particle upgrades</li>
+            <li class="lose">Resets your atoms and atom upgrades</li>
+            <li class="gain">Keeps your molecules, molecule upgrades and milestones</li>
+            <li class="gain" id="molFirst">Your first molecule unlocks Milestone 1</li>
+          </ul>
+          <button class="btn moly mbtn" id="molBtn">Perform Molecule</button>
+        </div>
+        <div id="mt-u" class="hide"><div id="molUpList"></div></div>
+        <div id="mt-s" class="hide"><div id="msList"></div></div>
+      </div>
+    </aside>
+  </section>
+  <style>
+  </style>
+  <button id="atomBtn" class="hide"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="24" cy="24" rx="20" ry="7.5"/><ellipse cx="24" cy="24" rx="20" ry="7.5" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="20" ry="7.5" transform="rotate(-60 24 24)"/></g><circle cx="24" cy="24" r="4.5" fill="currentColor"/></svg><span><b id="atomGain"></b><small id="atomNext"></small></span></button>
+  <aside id="shop" aria-label="Upgrades">
+    <div class="shead">
+      <div><h2>Upgrades</h2><p>Spend particles to grow faster.</p></div>
+      <button class="btn icon" id="shopToggle" aria-label="Hide upgrades"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="tabs hide" id="tabs" role="tablist"><button data-tab="p" role="tab">Particles</button><button data-tab="a" role="tab">Atoms <span id="tabAtoms"></span></button></div>
+    <div id="upList"></div>
+  </aside>
+</div>
+
+<style>
+#toast{position:fixed;top:178px;left:50%;transform:translate(-50%,10px);z-index:7;display:flex;align-items:center;gap:8px;background:rgba(14,16,42,.92);border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast svg{color:#7ee2a8}
+</style>
+<style>
+#cine{z-index:8;pointer-events:none;justify-content:flex-start}
+#cineText{pointer-events:auto;margin-top:calc(40vh + 130px);animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+#cineText h2{margin:0;font-size:clamp(36px,8vw,56px);line-height:1.05;font-weight:700;background:linear-gradient(180deg,#fff 30%,#d9b3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cineText p{margin:10px auto 6px;max-width:440px;color:#d8c2f5;font-size:17px}
+#cineGot{display:block;margin-bottom:22px;font:700 20px "Space Grotesk",sans-serif;color:#e7c6ff}
+</style>
+<section id="cine" class="screen hide">
+  <div id="cineText" class="hide">
+    <h2>Your First Atom</h2>
+    <p>Your particles have fused into something new. Spend atoms in the new Atoms tab on upgrades that last through every reset.</p>
+    <span id="cineGot"></span>
+    <button class="btn atomy lg" id="cineBtn">Continue</button>
+  </div>
+</section>
+<style>
+#molCine{z-index:8;pointer-events:none;justify-content:flex-start}
+#molCineText{pointer-events:auto;margin-top:calc(42vh + 150px);animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+#molCineText h2{margin:0;font-size:clamp(36px,8vw,56px);line-height:1.05;font-weight:700;background:linear-gradient(180deg,#fff 30%,#9ff7dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#molCineText p{margin:10px auto 22px;max-width:440px;color:#a9cfc4;font-size:17px}
+.btn.moly{background:linear-gradient(180deg,#b9ffe9,#4fe0b6);color:#032a20;border-color:transparent;box-shadow:0 8px 30px -8px rgba(79,224,182,.7)}
+</style>
+<section id="molCine" class="screen hide">
+  <div id="molCineText" class="hide">
+    <h2>Molecules Unlocked</h2>
+    <p>A million atoms have started bonding together. A whole new layer of the game is waiting for you.</p>
+    <button class="btn moly lg" id="molCineBtn">Enter Molecules</button>
+  </div>
+</section>
+<style>
+#updBar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:16px;background:rgba(14,16,42,.95);border:1px solid var(--accent);box-shadow:0 10px 40px -10px rgba(0,0,0,.8);font-size:15px;animation:rise .3s ease}
+#updBar b{color:var(--accent)}
+#wnList{max-height:60vh;overflow-y:auto}
+#wnList section+section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#wnList h3{margin:0 0 8px;font:600 17px "Space Grotesk",sans-serif;color:var(--accent)}
+#wnList h3 small{font:500 13px Inter,sans-serif;color:var(--dim);margin-inline-start:6px}
+#wnList ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;color:#dfe3ff;font-size:15px}
+#verLabel{cursor:pointer;text-decoration:underline dotted;pointer-events:auto}
+#updBar .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:520px){#updBar{left:12px;right:12px;transform:none;flex-wrap:wrap}}
+</style>
+<div id="updBar" class="hide" role="status"><span>Update available: <b>Version <span id="updNew"></span></b></span><button class="btn" id="updNotes">See What's New</button><button class="btn primary" id="updBtn">Update Now</button><button class="btn" id="updLater">Later</button></div>
+<section id="whatsNew" class="screen overlay hide" style="z-index:10">
+  <div class="panel" role="dialog" aria-labelledby="wnTitle" style="width:min(480px,100%)">
+    <div class="phead"><h2 id="wnTitle">What's New</h2><button class="btn icon" id="wnClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="wnList"></div>
+  </div>
+</section>
+<div id="toast" role="status"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0;
+function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);resize();
+
+/* ---------- Saves (3 slots) ---------- */
+const KEY='pidle.beta.saves',SLOTS=3;
+function readSaves(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!Array.isArray(s)){s=Array(SLOTS).fill(null);
+    try{const old=+localStorage.getItem('pidle.count');if(old>0)s[0]={count:old,saved:Date.now(),created:Date.now(),played:0}}catch(e){}}
+  while(s.length<SLOTS)s.push(null);
+  return s;
+}
+let saves=readSaves();
+function writeSaves(){try{localStorage.setItem(KEY,JSON.stringify(saves))}catch(e){}}
+const lastSlot=()=>{let b=-1;saves.forEach((s,i)=>{if(s&&(b<0||s.saved>saves[b].saved))b=i});return b};
+
+/* ---------- State ---------- */
+let mode='title',slot=-1,count=0,played=0,dirty=false,lv={},atomsT=0,resets=0,tab='p'; // atomsT = atoms in tenths, so 15 means 1.5
+
+/* ---------- Upgrades ---------- */
+const BASE_EVERY=2; // seconds between particles before upgrades
+const AUTO=0.5; // collector speed per level, particles per second
+/* ---------- Molecule milestones ----------
+   Milestone 1 (first molecule): x2 particle gain, x1.5 spawn, x1.5 atoms, x1.25 collector speed,
+   and +5 max level on every upgrade that has a cap (one-time upgrades excluded). */
+const MS=[
+  {need:1,name:'First Molecule',rewards:['×2 particle gain','×1.5 particle spawn rate','×1.5 atom gain','×1.25 collector speed','+5 max level on every capped upgrade']},
+  {need:20,name:'Molecular Momentum',rewards:['×5 particle gain','+10 max level on every capped atom upgrade','Start every run with Atomic Collection level 1','Free Keep Collector, kept through molecule resets','Removes the 5B atom reset cap','Unlocks the Particle Accelerator']},
+];
+// Milestone 1 unlocks with your first molecule; later milestones are bought with molecules
+let msBought={};
+const ms=i=>i===0?molTotT>=10:!!msBought[i];
+function buyMilestone(i){
+  const m=MS[i];if(!m||ms(i)||!ms(i-1)||molT<m.need*10)return;
+  molT-=m.need*10;msBought[i]=true;flash=1;dirty=true;save(true);
+  toast(`Milestone ${i+1} unlocked: ${m.name}!`);
+  setView(view);renderShop();
+}
+const capOf=u=>u.max===Infinity||u.max===1||u.cur==='m'||u.cur==='q'?u.max:u.max+(ms(0)?5:0)+(ms(1)&&u.cur==='a'?10:0);
+const cSpeed=()=>1.5**(lv.a_cspeed||0)*(ms(0)?1.25:1); // Atomic Collection Speed
+const GMULT=2,SMULT=1.25;
+const gainMult=(l=lv.gmult)=>GMULT**l, spawnMult=(l=lv.smult)=>SMULT**l;
+const msGain=()=>(ms(0)?2:1)*(ms(1)?5:1);
+const gainPer=()=>(1+lv.gain)*gainMult()*2**(lv.a_boost||0)*msGain()*lvlBonus();
+const life=()=>7; // seconds a particle stays before fading
+const ATOM_AT=10000; // particles needed for the first atom
+const ATOM_POW=0.5; // atoms = (particles / 10K) ^ 0.5, so 4x the particles gives 2x the atoms
+const atomMult=(l=lv.a_gain||0)=>1.5**l*(ms(0)?1.5:1); // Atomic Yield and milestones
+const MOL_AT=1e7; // 1,000,000 atoms (in tenths): atom gain stops here and Molecules unlock
+const atomGainT=()=>count>=ATOM_AT?Math.min(atomCap(),Math.floor((count/ATOM_AT)**ATOM_POW*10*atomMult()+1e-9)):0; // in tenths
+let molUnlocked=false,view='p',molT=0,molTotT=0,mtab='r'; // molecules in tenths: molT to spend, molTotT earned in total (milestones use the total)
+const ATOM_CAP2=5e10; // 5,000,000,000 atoms (in tenths)
+// atoms per reset: held at 1M until the first molecule, then at 5B until Milestone 2
+const atomCap=()=>molTotT<10?MOL_AT:MS[1]&&ms(1)?Infinity:ATOM_CAP2;
+const MOL_POW=1/3; // molecules = (atoms / 1M) ^ (1/3)
+const MOL_NEED=1e7; // 1,000,000 atoms (in tenths) for the first molecule
+const molBasisT=()=>atomsT+atomGainT(); // atoms you own plus what your atom reset would give
+const molGainT=()=>{const b=molBasisT();if(b<MOL_NEED)return 0;if(molTotT<10)return 10; // the first molecule is always exactly 1
+  return Math.floor((b/MOL_NEED)**MOL_POW*10+1e-9)}; // 8x the atoms gives 2x the molecules
+const nextMolAt=g=>Math.ceil(((g+1)/10-1e-9)**(1/MOL_POW)*MOL_NEED/10); // atoms needed for the next 0.1
+const nextAtomAt=g=>Math.max(ATOM_AT,Math.ceil(((g+1)/10/atomMult()-1e-9)**(1/ATOM_POW)*ATOM_AT)); // particles needed for the next 0.1
+const fa=t=>{const v=t/10;return v>=1e9?fmtC(v):v>=1e5?fmt(v):v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})};
+const atomsOn=()=>resets>0||atomsT>0;
+const rateAt=(l=lv.more,m=lv.smult,a=lv.a_spawn||0)=>(1+0.2*l)/BASE_EVERY*spawnMult(m)*1.25**a*(ms(0)?1.5:1); // particles per second
+const xf=n=>'×'+(n<100?n.toFixed(2).replace(/\.?0+$/,''):fmt(n));
+/* Costs: cheap linear upgrades first, then pricier multipliers that unlock once the basics are built up. */
+const UP=[
+  {id:'gain',name:'Particle Gain',desc:'Each particle you collect is worth 1 more.',base:10,mult:1.55,max:Infinity,
+   eff:l=>`${fmtG((1+l)*gainMult()*2**(lv.a_boost||0)*msGain()*lvlBonus())} each`},
+  {id:'more',name:'More Particles',desc:'Particles appear 20% more often.',base:20,mult:1.7,max:30,
+   eff:l=>`${rateAt(l).toFixed(2)} per second`},
+  {id:'gmult',name:'Gain Multiplier',desc:'Doubles all particle gain.',base:250,mult:6,max:20,req:{id:'gain',lv:5},
+   eff:l=>xf(gainMult(l))},
+  {id:'smult',name:'Spawn Rate Multiplier',desc:'Multiplies particle spawn rate by ×1.25.',base:400,mult:5.5,max:10,req:{id:'more',lv:5},
+   eff:l=>xf(spawnMult(l))},
+  {id:'auto',name:'Particle Collector',desc:'Automatically collects 0.5 particles per second, starting with the oldest.',base:1000,mult:2.2,max:20,
+   eff:l=>l?`${fmtG(l*AUTO*cSpeed())} per second`:'Off'},
+  /* Atom upgrades: paid in atoms, kept through resets */
+  {id:'a_boost',cur:'a',name:'Atomic Boost',desc:'Doubles all particle gain. Kept through resets.',base:1,mult:3,max:10,eff:l=>xf(2**l)},
+  {id:'a_gain',cur:'a',name:'Atomic Yield',desc:'Multiplies atoms gained from resets by ×1.5.',base:5,mult:3,max:10,eff:l=>xf(1.5**l)},
+  {id:'a_spawn',cur:'a',name:'Atomic Spawn',desc:'Multiplies particle spawn rate by ×1.25. Kept through resets.',base:2,mult:3,max:10,eff:l=>xf(1.25**l)},
+  {id:'a_collect',cur:'a',name:'Atomic Collection',desc:'Your Particle Collector picks up 1 more particle each time it collects.',base:5,mult:3,max:5,eff:l=>`${1+l} per grab`},
+  {id:'a_cspeed',cur:'a',name:'Atomic Collection Speed',desc:'Your Particle Collector collects ×1.5 faster.',base:100,mult:3,max:5,eff:l=>xf(1.5**l)},
+  /* Molecule upgrades: paid in molecules, kept through molecule resets */
+  {id:'m_goldcol',cur:'m',name:'Golden Collector',desc:'Your Particle Collector can collect golden particles too.',base:1,mult:1,max:1,eff:l=>l?'Collects golden':'Skips golden'},
+  {id:'m_gold',cur:'m',name:'Golden Chance',desc:'Golden particles appear 1% more often.',base:3,mult:2,max:9,eff:l=>`${1+l}% chance`},
+  /* Automation */
+  {id:'m_autoP',cur:'m',name:'Auto-Buy Particle Upgrades',desc:'Automatically buys particle upgrades, cheapest first.',base:5,mult:1,max:1,tog:'p',eff:l=>l?'Owned':'Off'},
+  {id:'m_passive',cur:'m',name:'Passive Atoms',desc:'Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level.',base:500,mult:2.5,max:10,eff:l=>`${l}% per second`},
+  {id:'m_autoA',cur:'m',name:'Auto-Buy Atom Upgrades',desc:'Automatically buys atom upgrades, cheapest first.',base:1000,mult:1,max:1,tog:'a',eff:l=>l?'Owned':'Off'},
+  {id:'a_keep',cur:'a',name:'Keep Collector',desc:'Every reset starts you with a level 1 Particle Collector.',base:10,mult:1,max:1,eff:l=>l?'Starts at level 1':'Starts at level 0'},
+];
+const isA=u=>u.cur==='a',isM=u=>u.cur==='m',curOf=u=>u.cur||'p';
+const have=u=>isA(u)?atomsT/10:isM(u)?molT/10:u.cur==='q'?acc.quarks:count;
+function pay(u,c){if(isA(u))atomsT-=c*10;else if(isM(u))molT-=c*10;else if(u.cur==='q')acc.quarks-=c;else count-=c}
+const costLabel=(u,c)=>u.cur==='q'?`${fmtC(c)} ${c===1?'Quark':'Quarks'}`:isA(u)?`${fmtC(c)} ${c===1?'Atom':'Atoms'}`:isM(u)?`${fmtC(c)} ${c===1?'Molecule':'Molecules'}`:fmtC(c);
+const locked=u=>u.reqGem?!acc.found[u.reqGem]:u.req&&lv[u.req.id]<u.req.lv;
+// Levels past an upgrade's original cap (unlocked by milestones) cost an extra x1.75 for each level over
+const OVERCAP=1.75;
+const costAt=(u,l)=>Math.floor(u.base*u.mult**l*(u.max!==Infinity&&l>=u.max?OVERCAP**(l-u.max+1):1));
+const cost=u=>costAt(u,lv[u.id]);
+function renderShop(){
+  $('cAuto').textContent=`Collector ${fmtG(lv.auto*AUTO*cSpeed()*(1+(lv.a_collect||0)))}/s`;$('cAuto').classList.toggle('hide',!lv.auto);
+  if(!atomsOn())tab='p';
+  $('tabs').classList.toggle('hide',!atomsOn());
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.tab===tab);
+  $('shop').querySelector('.shead p').textContent=tab==='a'?'Spend atoms on lasting upgrades.':'Spend particles to grow faster.';
+  updateAtoms();
+  const card=u=>locked(u)?`<div class="up locked" id="up-${u.id}">
+    <div class="top"><h3>${u.name}</h3><span class="lv"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked</span></div>
+    <p>${u.desc}</p>
+    ${u.reqGem?`<div class="req"><span>Discover ${GEM[u.reqGem].name} particles in the accelerator to unlock</span></div>`:`<div class="req"><span>Reach ${UP.find(x=>x.id===u.req.id).name} level ${u.req.lv} to unlock</span><div class="bar"><i style="width:${lv[u.req.id]/u.req.lv*100}%"></i></div><small>${lv[u.req.id]} / ${u.req.lv}</small></div>`}
+  </div>`:`<div class="up${isA(u)?' atom':isM(u)?' mol':u.cur==='q'?' q':''}" id="up-${u.id}">
+    <div class="top"><h3>${u.name}</h3><span class="lv">${u.max!==Infinity&&lv[u.id]>=u.max&&lv[u.id]<capOf(u)?'<span class="oc">Overcap</span> ':''}Level ${lv[u.id]}${capOf(u)<Infinity?' / '+capOf(u):''}</span></div>
+    <p>${u.desc}</p>
+    ${hasAuto(u)?(()=>{const cf=acfg(u.id);return `<div class="acfg"><button class="mini${cf.on?' on':''}" data-aon="${u.id}" aria-pressed="${cf.on}" aria-label="Auto-buy ${u.name}"><span class="sw"></span>Auto</button><div class="pri" role="group" aria-label="Auto-buy priority">${PRI.map((p,i)=>`<button data-apri="${u.id}" data-p="${i}" aria-pressed="${cf.pri===i}"${cf.on?'':' disabled'}>${p}</button>`).join('')}</div></div>`})():''}
+    <div class="eff"><b>${u.eff(lv[u.id])}</b>${lv[u.id]<capOf(u)?`<span aria-hidden="true">→</span><b class="to">${u.eff(lv[u.id]+1)}</b>`:''}</div>
+    ${u.tog&&lv[u.id]?`<button class="btn tog${autoOn[u.tog]?' on':''}" data-tog="${u.tog}" aria-pressed="${autoOn[u.tog]}"><span class="sw"></span>${u.tog==='c'?(autoOn.c?'Auto-Collide On':'Auto-Collide Off'):autoOn[u.tog]?'Auto-Buy On':'Auto-Buy Off'}</button>`:`<div class="brow"><button class="btn buy" data-up="${u.id}"><div class="fill"></div><span></span></button><button class="btn bmax" data-max="${u.id}" aria-label="Buy max ${u.name}"></button></div>`}
+  </div>`;
+  $('upList').innerHTML=UP.filter(u=>curOf(u)===tab).map(card).join('');
+  $('molUpList').innerHTML=UP.filter(isM).map(card).join('');
+  refreshShop();
+}
+function refreshShop(){
+  for(const u of UP){
+    const b=document.querySelector(`[data-up="${u.id}"]`);if(!b)continue;
+    const maxed=lv[u.id]>=capOf(u),c=cost(u),h=have(u),ok=!maxed&&h>=c;
+    b.disabled=!ok;b.classList.toggle('ok',ok);b.classList.toggle('max',maxed);
+    b.querySelector('span').textContent=maxed?'Max Level':`Buy for ${costLabel(u,c)}`;
+    b.querySelector('.fill').style.width=maxed||ok?'0%':Math.min(100,h/c*100)+'%';
+    const m=document.querySelector(`[data-max="${u.id}"]`);
+    if(m){const n=canBuy(u);m.classList.toggle('hide',maxed);m.disabled=!n;m.classList.toggle('ok',n>1);m.textContent=n>1?`Max ×${n>=1000?'999+':n}`:'Max'}
+  }
+  updateAtoms();
+}
+/* ---------- Atoms (first reset layer) ---------- */
+function updateAtoms(){
+  const g=atomGainT(),btn=$('atomBtn');
+  const show=mode==='play'&&view==='p'&&g>0;
+  if(btn.classList.contains('hide')===show)btn.classList.toggle('hide',!show);
+  const ready=g>=MOL_AT&&!molUnlocked;
+  const blocked=g>=MOL_AT&&molUnlocked&&molTotT<10; // held at 1M until a molecule is performed
+  btn.classList.toggle('ready',ready);btn.classList.toggle('capped',blocked);btn.setAttribute('aria-disabled',blocked);
+  if(show){
+    $('atomGain').textContent=`Reset for ${fa(g)} ${g===10?'Atom':'Atoms'}`;
+    $('atomNext').textContent=ready?'Maximum reached. Press to unlock Molecules!':blocked?'Maximum reached. Perform a molecule to continue.':g>=atomCap()?'Maximum reached. Reach Milestone 2 to go higher.':`+0.1 more at ${fmtC(nextAtomAt(g))} particles`;
+    placeAtom();
+  }
+  $('cAtoms').classList.toggle('hide',!atomsOn());
+  $('tabAtoms').textContent=atomsOn()?`(${fa(atomsT)})`:'';
+  $('cAtoms').textContent=`${fa(atomsT)} ${atomsT===10?'Atom':'Atoms'}`+(lv.m_passive&&atomGainT()?` (+${fa(Math.floor(atomGainT()*.01*lv.m_passive))}/s)`:'');
+  $('cMols').classList.toggle('hide',!molTotT);$('cMols').textContent=`${fa(molT)} ${molT===10?'Molecule':'Molecules'}`;
+  updateMol();
+}
+/* ---------- Molecule reset ---------- */
+function updateMol(){
+  if(!molUnlocked)return;
+  const g=molGainT(),b=molBasisT();
+  $('molGain').textContent=`+${fa(g)} ${g===10?'Molecule':'Molecules'}`;
+  $('molNext').textContent=g&&molTotT<10?'Your first molecule is always exactly 1.':g?`+0.1 more at ${fmtC(nextMolAt(g))} atoms`:`Needs ${fmt(MOL_NEED/10)} atoms (owned plus your current atom reset). You have ${fa(b)}.`;
+  $('molBar').style.width=Math.min(100,b/MOL_NEED*100)+'%';
+  $('molBtn').disabled=!g;$('molBtn').textContent=g?`Perform Molecule for ${fa(g)}`:'Not enough atoms yet';
+  $('molFirst').classList.toggle('hide',molTotT>0);
+  $('molSub').textContent=`${fa(molT)} ${molT===10?'molecule':'molecules'} to spend`;
+  $('molCount').textContent=`${fa(molT)} ${molT===10?'Molecule':'Molecules'}`;
+}
+function doMol(){
+  const g=molGainT();if(!g)return;
+  const first=molTotT<10;
+  molT+=g;molTotT+=g;count=0;atomsT=0;
+  for(const u of UP)if(curOf(u)==='p'||isA(u)&&!(u.id==='a_keep'&&ms(1)))lv[u.id]=0; // Milestone 2 keeps Keep Collector
+  if(lv.a_keep)lv.auto=1;
+  parts.length=pops.length=texts.length=beams.length=0;overflow=0;rate=0;earnAcc=0;
+  flash=1.2;dirty=true;save(true);
+  $('count').textContent=fmtC(count);
+  if(first){mtab='s';toast('Milestone 1 unlocked!')}else toast(`Gained ${fa(g)} molecules`);
+  setView('m');renderShop();
+}
+$('molBtn').onclick=()=>{
+  const g=molGainT();if(!g)return;
+  ask(`Perform a Molecule for ${fa(g)}?`,'Your particles, atoms, and all particle and atom upgrades will reset. Molecules, molecule upgrades and milestones are kept.','Perform Molecule',doMol,'moly');
+};
+$('msList').onclick=e=>{const b=e.target.closest('[data-ms]');if(b)buyMilestone(+b.dataset.ms)};
+$('mtabs').onclick=e=>{const b=e.target.closest('[data-mt]');if(b){mtab=b.dataset.mt;setView(view)}};
+function placeAtom(){
+  const b=$('atomBtn'),wide=innerWidth>=760;
+  b.style.left=shopOpen&&wide?'calc((100% - 346px)/2)':'50%';
+  b.style.bottom=shopOpen&&!wide?($('shop').offsetHeight+16)+'px':'24px';
+}
+function doReset(){
+  const g=atomGainT();if(!g)return 0;
+  atomsT+=g;resets++;count=0;
+  for(const u of UP)if(curOf(u)==='p')lv[u.id]=0;
+  if(lv.a_keep)lv.auto=1; // Keep Collector: start each run with a level 1 collector
+  parts.length=pops.length=texts.length=beams.length=0;overflow=0;rate=0;earnAcc=0;dirty=true;save(true);
+  $('count').textContent=fmtC(count);renderShop();
+  return g;
+}
+$('atomBtn').onclick=()=>{
+  const g=atomGainT();if(!g)return;
+  if(g>=MOL_AT&&!molUnlocked){startMolCine();return} // unlocks Molecules, nothing resets
+  if(g>=MOL_AT&&molTotT<10){toast('Atom resets are held at 1M until you perform a molecule');return}
+  const what=lv.a_keep?'Your particles and all particle upgrades will reset, and your Particle Collector goes back to level 1.':'Your particles and all particle upgrades will reset.';
+  ask(`Reset for ${fa(g)} ${g===10?'Atom':'Atoms'}?`,`${what} Atoms and atom upgrades are kept.`,'Reset for Atoms',()=>{
+    if(resets===0)startCine();
+    else{const got=doReset();flash=1;toast(`Gained ${fa(got)} atoms`)}
+  },'atomy');
+};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderShop()}};
+// how many levels you can afford right now
+function canBuy(u){
+  let n=0,h=have(u),l=lv[u.id];
+  while(l<capOf(u)&&n<1000){const c=costAt(u,l);if(h<c)break;h-=c;l++;n++}
+  return n;
+}
+function buyMax(id){
+  const u=UP.find(x=>x.id===id);if(!u)return;
+  let n=0;
+  while(lv[id]<capOf(u)&&n<1000){const c=cost(u);if(have(u)<c)break;pay(u,c);lv[id]++;n++}
+  if(!n)return;
+  dirty=true;$('count').textContent=fmtC(count);renderShop();
+  toast(`Bought ${n} ${n===1?'level':'levels'} of ${u.name}`);
+  document.querySelector(`[data-up="${id}"]`)?.focus();
+}
+function buy(id){
+  const u=UP.find(x=>x.id===id);if(!u||lv[id]>=capOf(u))return;
+  const c=cost(u);if(have(u)<c)return;
+  pay(u,c);
+  lv[id]++;dirty=true;
+  $('count').textContent=fmtC(count);renderShop();
+  document.querySelector(`[data-up="${id}"]`)?.focus();
+}
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+const fmtG=n=>n<1000&&n%1?n.toFixed(1):fmtC(n);
+// compact for big numbers: 1.25M, 32.85B, 4.1T, then scientific
+function fmtC(n){if(n<1e6)return fmt(n);const S=['M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];const e=Math.floor(Math.log10(n)/3)-2;if(e>=S.length)return n.toExponential(2).replace('e+','e');const v=n/10**(3*(e+2));return(v>=100?v.toFixed(1):v.toFixed(2))+S[e]}
+function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return'Just now';if(m<60)return m+(m===1?' minute ago':' minutes ago');const h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function dur(s){s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m ${s%60}s`:`${s}s`}
+
+const screens=['title','slotsScreen','pause'];
+function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);$('foot').classList.toggle('hide',id!=='title')}
+function toast(t){const e=$('toast');e.querySelector('span').textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
+
+function save(quiet){
+  if(slot<0)return;
+  saves[slot]={...(saves[slot]||{created:Date.now()}),count,played,lv:{...lv},atomsT,resets,molUnlocked,molT,molTotT,view,autoOn:{...autoOn},autoCfg:JSON.parse(JSON.stringify(autoCfg)),acc:{lvl:acc.lvl,energy:acc.energy,v:3},msBought:{...msBought},saved:Date.now()};
+  writeSaves();dirty=false;if(!quiet)toast(`Game saved to Slot ${slot+1}`);
+}
+function refreshTitle(){
+  const i=lastSlot();
+  $('playLabel').textContent=i>=0?'Continue':'Play';
+  $('continueInfo').textContent=i>=0?`Slot ${i+1} · ${fmt(saves[i].count)} particles`:'';
+}
+function startGame(i,fresh){
+  slot=i;
+  if(fresh||!saves[i])saves[i]={count:0,played:0,lv:{gain:0,more:0,gmult:0,smult:0,auto:0},created:Date.now(),saved:Date.now()};
+  count=saves[i].count||0;played=saves[i].played||0;lv=Object.fromEntries(UP.map(u=>[u.id,Math.max(0,Math.floor(+(saves[i].lv||{})[u.id]||0))]));atomsT=Math.max(0,Math.floor(+saves[i].atomsT||0));{const old=Math.floor(+(saves[i].lv||{}).a_life||0);if(old>0){atomsT+=(2**old-1)*10;delete saves[i].lv.a_life}}resets=Math.max(0,Math.floor(+saves[i].resets||0));tab='p';molUnlocked=!!saves[i].molUnlocked;molT=Math.max(0,Math.floor(+saves[i].molT||(+saves[i].molecules||0)*10||0));molTotT=Math.max(molT,Math.floor(+saves[i].molTotT||0));mtab='r';autoOn={p:true,a:true,c:true,...(saves[i].autoOn||{})};autoCfg={...(saves[i].autoCfg||{})};atomAcc=0;msBought={...(saves[i].msBought||{})};view=saves[i].view==='m'||saves[i].view==='x'?saves[i].view:'p';
+  {const A=saves[i].acc||{};acc=A.v>=3?{lvl:Math.max(0,Math.floor(+A.lvl||0)),energy:Math.max(0,+A.energy||0),found:{},v:3}:{lvl:0,energy:0,found:{},v:3};combo=0}
+  // levels above a lowered cap are brought down to the cap, and what they cost is refunded
+  for(const u of UP){if(lv[u.id]>capOf(u)){let r=0;for(let l=capOf(u);l<lv[u.id];l++)r+=costAt(u,l);if(isA(u))atomsT+=r*10;else count+=r;lv[u.id]=capOf(u)}}writeSaves();renderShop();
+  parts.length=pops.length=texts.length=0;
+  $('count').textContent=fmtC(count);$('slotBadge').textContent=`Slot ${i+1}`;
+  $('hint').style.opacity=count?0:1;
+  show(null);$('game').classList.remove('hide');mode='play';setView(view);
+}
+function toTitle(){$('accView').classList.add('hide');$('molView').classList.add('hide');$('atomBtn').classList.add('hide');setAdmin(false);save(true);mode='title';$('game').classList.add('hide');parts.length=0;refreshTitle();show('title');$('playBtn').focus()}
+
+/* ---------- Confirm dialog ---------- */
+let onYes=null;
+function ask(title,text,yes,cb,cls){$('cTitle').textContent=title;$('cText').textContent=text;$('cYes').textContent=yes;$('cYes').className='btn '+(cls||'solid-danger');onYes=cb;$('confirm').classList.remove('hide');$('cNo').focus()}
+function closeAsk(){$('confirm').classList.add('hide');onYes=null}
+$('cNo').onclick=closeAsk;
+$('cYes').onclick=()=>{const f=onYes;closeAsk();f&&f()};
+
+/* ---------- Slot list ---------- */
+const trash='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+function renderSlots(){
+  const L=lastSlot();
+  $('slotList').innerHTML=saves.map((s,i)=>`<div class="row">
+    <button class="slot${s?'':' empty'}" data-i="${i}">
+      <div class="num">${i+1}</div>
+      <div class="info">${s
+        ?`<b>Slot ${i+1}${i===L?'<span class="last">Last Played</span>':''}</b><span>${fmt(s.count)} particles${s.atomsT?` · ${fa(s.atomsT)} atoms`:''} · ${dur(s.played||0)} played</span><span>Saved ${ago(s.saved).replace(/^J/,'j')}</span>`
+        :`<b>Empty Slot</b><span>Start a new game here</span>`}</div>
+    </button>
+    ${s?`<button class="btn icon danger" data-del="${i}" aria-label="Delete Slot ${i+1}">${trash}</button>`:''}
+  </div>`).join('');
+}
+$('slotList').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]'),p=e.target.closest('.slot');
+  if(d){const i=+d.dataset.del;
+    ask(`Delete Slot ${i+1}?`,`This permanently erases ${fmt(saves[i].count)} particles and all progress in this slot.`,'Delete Save',()=>{saves[i]=null;writeSaves();renderSlots();refreshTitle();toast(`Slot ${i+1} deleted`)});return}
+  if(p)startGame(+p.dataset.i,!saves[+p.dataset.i]);
+});
+
+/* ---------- Buttons ---------- */
+$('playBtn').onclick=()=>{const i=lastSlot();i>=0?startGame(i,false):startGame(0,true)};
+$('loadBtn').onclick=()=>{renderSlots();show('slotsScreen');$('backBtn').focus()};
+$('backBtn').onclick=()=>show('title');
+function pause(){mode='paused';$('pCount').textContent=fmt(count);$('pTime').textContent=dur(played);$('pauseSub').textContent=`Slot ${slot+1} · Saved ${saves[slot]?ago(saves[slot].saved).replace(/^J/,'j'):'never'}`;show('pause');$('resumeBtn').focus()}
+$('menuBtn').onclick=pause;
+for(const id of ['upList','molUpList'])$(id).addEventListener('click',e=>{const ao=e.target.closest('[data-aon]');if(ao){const id=ao.dataset.aon;autoCfg[id]={...acfg(id),on:!acfg(id).on};dirty=true;renderShop();return}
+  const ap=e.target.closest('[data-apri]');if(ap){const id=ap.dataset.apri;autoCfg[id]={...acfg(id),pri:+ap.dataset.p};dirty=true;renderShop();return}
+  const t=e.target.closest('[data-tog]');if(t){autoOn[t.dataset.tog]=!autoOn[t.dataset.tog];dirty=true;renderShop();return}const m=e.target.closest('[data-max]');if(m)return buyMax(m.dataset.max);const b=e.target.closest('[data-up]');if(b)buy(b.dataset.up)});
+/* ---------- Upgrades panel toggle ---------- */
+let shopOpen=true;try{shopOpen=localStorage.getItem('pidle.shop')!=='0'}catch(e){}
+function setShop(o){shopOpen=o;requestAnimationFrame(()=>{if(mode==='play')placeAtom()});$('shop').classList.toggle('closed',!o);$('upBtn').setAttribute('aria-pressed',o);try{localStorage.setItem('pidle.shop',o?'1':'0')}catch(e){}}
+setShop(shopOpen);
+$('upBtn').onclick=()=>setShop(!shopOpen);
+$('shopToggle').onclick=()=>setShop(false);
+
+/* ---------- Admin panel (testing) ---------- */
+let speed=1;
+// Admin panel only in dev mode: open the site with #dev at the end of the address (remembered on this device)
+let DEV=true;try{if(location.hash==='#dev')localStorage.setItem('pidle.dev','1');if(location.hash==='#nodev')localStorage.removeItem('pidle.dev');DEV=localStorage.getItem('pidle.dev')==='1'}catch(e){}
+if(!DEV)$('adminBtn').classList.add('hide');/*beta: admin always on*/
+function setAdmin(o){$('admin').classList.toggle('hide',!o);$('adminBtn').setAttribute('aria-pressed',o);if(o)renderAdmin()}
+const adminOpen=()=>!$('admin').classList.contains('hide');
+$('adminBtn').onclick=()=>setAdmin(!adminOpen());
+$('adminClose').onclick=()=>setAdmin(false);
+function changed(){dirty=true;overflow=0;$('count').textContent=fmtC(count);renderShop();if(adminOpen())renderAdmin()}
+const ADDS=[100,1e3,1e5,1e7];
+$('addBtns').innerHTML=ADDS.map(n=>`<button class="btn sm" data-add="${n}">+${n>=1e6?n/1e6+'M':n>=1e3?n/1e3+'K':n}</button>`).join('');
+$('addBtns').onclick=e=>{const b=e.target.closest('[data-add]');if(b){count+=+b.dataset.add;changed();toast(`Added ${fmt(+b.dataset.add)} particles`)}};
+const amt=()=>Math.max(0,Math.floor(+$('amt').value||0));
+$('addAmt').onclick=()=>{count+=amt();changed()};
+$('setAmt').onclick=()=>{count=amt();changed()};
+function renderAdmin(){
+  $('adminUps').innerHTML=UP.map(u=>`<div class="aup"><span>${u.name}</span><button class="btn sm" data-lv="${u.id}" data-d="-1" aria-label="Lower ${u.name}">−</button><b>${lv[u.id]}</b><button class="btn sm" data-lv="${u.id}" data-d="1" aria-label="Raise ${u.name}">+</button></div>`).join('');
+  $('speedSeg').innerHTML=[1,2,5,10].map(x=>`<button data-sp="${x}" aria-pressed="${x===speed}">${x}×</button>`).join('');
+}
+$('adminUps').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;const u=UP.find(x=>x.id===b.dataset.lv);lv[u.id]=Math.max(0,Math.min(capOf(u)===Infinity?9999:capOf(u),lv[u.id]+ +b.dataset.d));changed()};
+$('maxUps').onclick=()=>{for(const u of UP)lv[u.id]=capOf(u)===Infinity?Math.max(lv[u.id],100):capOf(u);changed();toast('All upgrades maxed')};
+$('resetUps').onclick=()=>{for(const u of UP)lv[u.id]=0;changed();toast('Upgrades reset')};
+$('addAtom1').onclick=()=>{atomsT+=10;changed()};
+$('atoms1M').onclick=()=>{atomsT=1e7;changed();toast('Atoms set to 1,000,000')};
+$('setAtoms').onclick=()=>{atomsT=Math.round(Math.max(0,+$('amt').value||0)*10);changed();toast(`Atoms set to ${fa(atomsT)}`)};
+$('addAtom10').onclick=()=>{atomsT+=100;changed()};
+$('maxAtomGain').onclick=()=>{count=Math.max(count,Math.ceil((1e6/atomMult())**2*ATOM_AT));changed();toast('Atom reset is at the 1M maximum')};
+$('replayMol').onclick=()=>{setAdmin(false);startMolCine(true)};
+$('addEnergy').onclick=()=>{gainEnergy(100);updateAcc()};
+$('addLvl').onclick=()=>{acc.lvl++;dirty=true;changed();updateAcc()};
+$('lvlZero').onclick=()=>{acc.lvl=0;acc.energy=0;dirty=true;changed();updateAcc()};
+$('addMol').onclick=()=>{molT+=10;molTotT+=10;setView(view);changed()};
+$('zeroMol').onclick=()=>{molT=molTotT=0;setView(view);changed()};
+$('lockMol').onclick=()=>{molUnlocked=false;setView('p');changed();toast('Molecules locked')};
+$('replayCine').onclick=()=>{setAdmin(false);startCine(true)};
+$('burst').onclick=()=>{for(let i=0;i<20;i++)spawn()};
+$('goldP').onclick=()=>spawn(true);
+$('clearP').onclick=()=>{parts.length=0};
+$('speedSeg').onclick=e=>{const b=e.target.closest('[data-sp]');if(b){speed=+b.dataset.sp;renderAdmin()}};
+addEventListener('keydown',e=>{if(DEV&&e.key==='`'&&mode==='play'&&e.target.tagName!=='INPUT'){e.preventDefault();setAdmin(!adminOpen())}});
+$('resumeBtn').onclick=()=>{mode='play';show(null)};
+$('saveBtn').onclick=()=>{save();$('pauseSub').textContent=`Slot ${slot+1} · Saved just now`};
+$('quitBtn').onclick=toTitle;
+/* ---------- Save files: export and import ---------- */
+function exportSave(){
+  save(true);
+  const data={game:'particle-incremental',version:GAME_VERSION,exported:new Date().toISOString(),save:saves[slot]};
+  const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download=`particle-incremental-save-${day}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('Save file exported');
+}
+let impTarget=-1; // slot to import into
+function pickImport(target){impTarget=target;$('impFile').value='';$('impFile').click()}
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(err){toast('That file is not a Particle Incremental save');return}
+  if(!data||data.game!=='particle-incremental'||!data.save||typeof data.save.count!=='number'){toast('That file is not a Particle Incremental save');return}
+  const i=impTarget;
+  const go=()=>{saves[i]={...data.save,saved:Date.now()};writeSaves();startGame(i,false);toast(`Save imported into Slot ${i+1}`)};
+  if(saves[i])ask(`Replace Slot ${i+1}?`,'Importing this file replaces the progress in this slot. Export it first if you want to keep it.','Replace Save',go);
+  else go();
+};
+$('expBtn').onclick=exportSave;
+$('impBtn').onclick=()=>pickImport(slot);
+$('impSlotBtn').onclick=()=>{const e=saves.findIndex(x=>!x);pickImport(e>=0?e:Math.max(0,lastSlot()))};
+addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!$('confirm').classList.contains('hide'))closeAsk();
+  else if(mode==='play')pause();
+  else if(mode==='paused')$('resumeBtn').click();
+  else if(!$('slotsScreen').classList.contains('hide'))show('title');
+});
+setInterval(()=>{if(mode!=='title'&&dirty)save(true)},10000);
+addEventListener('pagehide',()=>{if(mode!=='title')save(true)});
+refreshTitle();
+
+/* ---------- Particles ---------- */
+const stars=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.2,t:Math.random()*6}));
+const parts=[],pops=[],texts=[],rings=[];
+let spawnT=0;
+const GOLD_CHANCE=0.01,GOLD_MULT=10;
+function spawn(forceGold){
+  if(parts.length>=CAP.parts)return; // keep the screen readable and fast
+  const play=mode!=='title',wide=W>=760;
+  const sh=play&&shopOpen,x0=play&&adminOpen()&&wide?352:40,x1=(sh&&wide?W-362:W)-40,y0=play?150:40,y1=sh&&!wide?H*.5:H-60;
+  const a=Math.random()*Math.PI*2,sp=4+Math.random()*8;
+  parts.push({x:x0+Math.random()*Math.max(0,x1-x0),y:y0+Math.random()*Math.max(0,y1-y0),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,age:0,ph:Math.random()*6,r:7+Math.random()*4,hue:185+Math.random()*55});
+  // golden particles: 1% chance once you have your first atom
+  const np=parts[parts.length-1];
+  if(forceGold||(play&&atomsOn()&&Math.random()<GOLD_CHANCE*(1+(lv.m_gold||0)))){np.golden=true;np.hue=45;np.r=12}
+  else if(play){for(let k=GEMS.length-1;k>=0;k--){const gm=GEMS[k];if(acc.found[gm.id]&&Math.random()<gm.spawn*1.5**(lv.q_gem||0)){np.kind=gm.id;np.hue=gm.hue;np.r=13;break}}}
+}
+
+function collect(px,py){
+  if(mode!=='play'||view!=='p')return;
+  let best=-1,bd=1e9;
+  parts.forEach((p,i)=>{const d=Math.hypot((p.dx??p.x)-px,p.y-py);if(d<p.r+22&&d<bd){bd=d;best=i}});
+  if(best>=0){const p=parts.splice(best,1)[0];reward(p,false,true)}
+}
+/* ---------- Performance helpers ----------
+   Effects are capped so huge speeds stay smooth; income is always counted in full. */
+const beams=[],CAP={parts:160,pops:260,texts:36,beams:24,rings:40};
+let overflow=0;            // particles that spawned while the screen was full; the collector can still grab them
+let uiDirty=false,lastUI=0; // counter and shop refresh at most 10 times a second
+let earnAcc=0,earnT=0,rate=0;
+/* ---------- Automation (molecule upgrades) ---------- */
+let autoOn={p:true,a:true,c:true},autoTick=0,atomAcc=0;
+let autoCfg={}; // per upgrade: {on:true/false, pri:0 low | 1 normal | 2 high}
+const acfg=id=>autoCfg[id]||{on:true,pri:1};
+const hasAuto=u=>curOf(u)==='p'?!!lv.m_autoP:isA(u)?!!lv.m_autoA:false;
+const PRI=['Low','Normal','High'];
+function autoBuy(cur){ // keeps buying affordable upgrades: highest priority first, then cheapest
+  let n=0;
+  while(n<300){
+    let best=null,bc=Infinity;
+    let bp=-1;
+    for(const u of UP){if(curOf(u)!==cur||locked(u)||lv[u.id]>=capOf(u))continue;const cf=acfg(u.id);if(!cf.on)continue;const c=cost(u);if(have(u)<c)continue;if(cf.pri>bp||cf.pri===bp&&c<bc){bp=cf.pri;bc=c;best=u}}
+    if(!best)break;pay(best,bc);lv[best.id]++;n++;
+  }
+  return n;
+}
+function automation(real){
+  if(ms(1)&&!(lv.a_collect>=1)){lv.a_collect=1;dirty=true;renderShop()} // Milestone 2 perk
+  if(ms(1)&&!lv.a_keep){lv.a_keep=1;if(!(lv.auto>=1))lv.auto=1;dirty=true;renderShop()} // Milestone 2: free Keep Collector
+  if(lv.m_passive){ // passive atoms: a share of the current atom reset, every second
+    atomAcc+=atomGainT()*.01*lv.m_passive*real;
+    const w=Math.floor(atomAcc);if(w>0){atomsT+=w;atomAcc-=w;dirty=true;uiDirty=true}
+  }
+  autoTick+=real;if(autoTick<.25)return;autoTick=0;
+  let n=0;
+  if(lv.m_autoP&&autoOn.p)n+=autoBuy('p');
+  if(lv.m_autoA&&autoOn.a)n+=autoBuy('a');
+  if(n){dirty=true;renderShop()}
+}
+function reward(p,auto,visual){
+  p.x=p.dx??p.x;
+  const gem=p.kind&&GEM[p.kind];
+  const g=gainPer()*(p.golden?GOLD_MULT:gem?gem.mult:1);earn(g);dirty=true;uiDirty=true;
+  if(p.kind==='rainbow')atomsT+=Math.floor(atomGainT()*.01); // rainbow: also 1% of your atom reset
+  if(!auto){$('count').animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:180});$('hint').style.opacity=0}
+  if(!visual)return;
+  if(auto&&beams.length<CAP.beams){const r=$('count').getBoundingClientRect();beams.push({x1:r.left+r.width/2,y1:r.bottom+18,x2:p.x,y2:p.y,life:.45,hue:p.hue})}
+  const big=p.golden||!!p.kind;
+  if(big){flash=.25;for(let i=0;i<3;i++)rings.push({x:p.x,y:p.y,life:.4+i*.15,hue:p.kind==='rainbow'?(time*200)%360:p.hue})}
+  const n=big?40:auto?4:12;
+  for(let i=0;i<n&&pops.length<CAP.pops;i++){const a=Math.random()*Math.PI*2,s=60+Math.random()*140;pops.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,hue:p.hue})}
+  if(rings.length<CAP.rings)rings.push({x:p.x,y:p.y,life:.4,hue:p.hue});
+  if(big||!auto||texts.length<CAP.texts)texts.push({x:p.x,y:p.y,life:big?1.6:.9,t:'+'+fmtG(g),big,c:gem?`hsl(${p.kind==='rainbow'?(time*200)%360:gem.hue},90%,75%)`:null});
+}
+// collector: grabs up to `want` particles in one pass, oldest first (the array is in spawn order)
+function autoBatch(want){
+  let taken=0,vis=view==='p'?6:0;
+  // golden particles first (with Golden Collector), then the rest, oldest first
+  const pass=ok=>{const keep=[];for(const p of parts){if(taken<want&&ok(p)&&p.age>.15){taken++;reward(p,true,vis-->0)}else keep.push(p)}parts.splice(0,parts.length,...keep)};
+  if(GEMS.some(g=>gemAuto(g.id)))pass(p=>p.kind&&gemAuto(p.kind)); // gems whose next tier is discovered
+  if(lv.m_goldcol)pass(p=>p.golden);
+  if(taken<want)pass(p=>!p.golden&&!p.kind);
+  if(taken<want&&overflow>=1){ // off-screen overflow still pays out, without per-particle effects
+    const v=Math.min(Math.floor(overflow),want-taken);overflow-=v;taken+=v;
+    earn(gainPer()*v);dirty=true;uiDirty=true;
+  }
+  return taken;
+}
+cv.addEventListener('pointerdown',e=>collect(e.clientX,e.clientY));
+/* pre-rendered glow sprites: much cheaper than building a gradient for every particle every frame */
+const SPR={};
+function sprite(h){
+  h=Math.round(h/5)*5;if(SPR[h])return SPR[h];
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+  const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,`hsla(${h},100%,88%,1)`);g.addColorStop(.3,`hsla(${h},100%,66%,.55)`);g.addColorStop(1,`hsla(${h},100%,60%,0)`);
+  x.fillStyle=g;x.fillRect(0,0,64,64);
+  x.fillStyle='#fff';x.beginPath();x.arc(32,32,4.8,0,7);x.fill();
+  return SPR[h]=c;
+}
+
+let last=performance.now(),time=0,autoT=0;
+function frame(now){
+  const real=Math.min((now-last)/1000,.05);last=now;
+  const dt=real*(mode==='play'?speed:1);
+  const run=mode!=='paused';
+  if(mode==='play')played+=real;
+  if(mode==='cine'){(cine&&cine.type==='mol'?drawMolCine:drawCine)(real);requestAnimationFrame(frame);return}
+  if(run){
+    time+=dt;spawnT+=dt;
+    const every=mode==='play'?1/rateAt(lv.more):1.4;
+    const n=Math.floor(spawnT/every);spawnT-=n*every;
+    if(n>0){
+      const room=Math.max(0,CAP.parts-parts.length),real2=Math.min(n,room);
+      for(let i=0;i<real2;i++)spawn();
+      if(mode==='play'&&lv.auto)overflow=Math.min(overflow+(n-real2),rateAt()*2); // hold up to 2 seconds of overflow
+    }
+    if(mode==='play'&&lv.auto){
+      autoT+=dt*lv.auto*AUTO*cSpeed();
+      const ticks=Math.floor(autoT);
+      if(ticks>0){
+        const per=1+(lv.a_collect||0),want=ticks*per,got=autoBatch(want);
+        autoT-=Math.ceil(got/per);   // only spend the grabs that were used
+        autoT=Math.min(autoT,1);      // store at most one unused grab, so it never runs faster than its rate
+      }
+    }
+  }
+  if(mode==='play'){automation(real);accTick(dt)}
+  // throttled UI updates
+  earnT+=real;if(earnT>=.5){rate=rate*.4+(earnAcc/earnT)*.6;earnAcc=0;earnT=0;uiDirty=true}
+  if(uiDirty&&now-lastUI>100&&mode==='play'){uiDirty=false;lastUI=now;$('count').textContent=fmtC(count);$('cRate').textContent=rate>=.05?`+${fmtG(rate)}/s`:'';refreshShop();if(view==='x')updateAcc()}
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff';
+  for(const s of stars){ctx.globalAlpha=.3+.35*Math.sin(time*1.4+s.t);ctx.fillRect(s.x*W-s.r,s.y*H-s.r,s.r*2,s.r*2)}
+  ctx.globalAlpha=1;
+  // off the Particles screen, particles still age and fade so the collector keeps working
+  if(view!=='p'&&mode!=='title'&&run){const L=life();for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.dx=p.x;if(p.age>=L)parts.splice(i,1)}}
+  if(view==='m'&&mode!=='title'){drawMolecule(time,1);drawFlash(real);requestAnimationFrame(frame);return}
+  if(view==='x'&&mode!=='title'){drawAccel(dt);drawFx(run,dt);drawFlash(real);requestAnimationFrame(frame);return}
+  const L=life();
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];if(run){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+    if(p.age>=L){parts.splice(i,1);continue}
+    const x=p.x,left=L-p.age;p.dx=x;
+    // pop in, gentle pulse, flicker and shrink as it fades out
+    const grow=Math.min(1,p.age/.35),ease=1-(1-grow)**3;
+    const fade=left<1.5?left/1.5:1,flick=left<1.5?.6+.4*Math.abs(Math.sin(p.age*14)):1;
+    const R=p.r*(ease*(1+.08*Math.sin(time*3+p.ph)))*(.6+.4*fade);
+    if(R<=0)continue;
+    ctx.globalAlpha=fade*flick;
+    const ph=p.kind==='rainbow'?(time*160+p.ph*60)%360:p.hue;
+    ctx.drawImage(sprite(ph),x-R*3,p.y-R*3,R*6,R*6);
+    if(p.kind)drawGemShape(p.kind,x,p.y,R,ph);
+    if(p.golden){ // rotating sparkle
+      ctx.save();ctx.translate(x,p.y);ctx.rotate(time*1.5);ctx.strokeStyle='rgba(255,236,170,.9)';ctx.lineWidth=2;
+      for(let k=0;k<4;k++){const len=R*(k%2?2.4:3.6)*(1+.15*Math.sin(time*6+k));ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(R*.7,0);ctx.lineTo(len,0);ctx.stroke()}
+      ctx.restore();}
+    if(p.age<.5){ctx.globalAlpha=(.5-p.age)*1.6;ctx.strokeStyle=`hsl(${p.hue},100%,80%)`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,p.y,R*3+(.5-p.age)*30,0,7);ctx.stroke()}
+  }
+  ctx.globalAlpha=1;
+  // collector beams: a soft wide stroke under a bright thin one, no blur
+  ctx.lineCap='round';
+  for(let i=beams.length-1;i>=0;i--){const b=beams[i];if(run)b.life-=dt;if(b.life<=0){beams.splice(i,1);continue}
+    const k=b.life/.45;
+    ctx.globalAlpha=k*.35;ctx.strokeStyle='#ffd36e';ctx.lineWidth=9*k;ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo(b.x2,b.y2);ctx.stroke();
+    ctx.globalAlpha=k;ctx.strokeStyle=`hsl(${b.hue},100%,85%)`;ctx.lineWidth=2.5*k;ctx.stroke();
+    ctx.drawImage(sprite(45),b.x2-14*k,b.y2-14*k,28*k,28*k)}
+  ctx.globalAlpha=1;
+  drawFx(run,dt);
+  ctx.globalAlpha=1;
+  drawFlash(real);
+  requestAnimationFrame(frame);
+}
+function drawFx(run,dt){
+  for(let i=rings.length-1;i>=0;i--){const r=rings[i];if(run)r.life-=dt;if(r.life<=0){rings.splice(i,1);continue}
+    ctx.globalAlpha=Math.min(1,r.life*2);ctx.strokeStyle=`hsl(${r.hue},100%,75%)`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x,r.y,8+Math.max(0,.4-r.life)*90*(r.hue===45?1.8:1),0,7);ctx.stroke()}
+  for(let i=pops.length-1;i>=0;i--){const q=pops[i];if(run){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92}if(q.life<=0){pops.splice(i,1);continue}
+    ctx.globalAlpha=Math.min(1,q.life*1.8);ctx.fillStyle=`hsl(${q.hue},100%,78%)`;ctx.fillRect(q.x-2,q.y-2,4,4)}
+  ctx.textAlign='center';
+  for(let i=texts.length-1;i>=0;i--){const t=texts[i];if(run){t.life-=dt;t.y-=42*dt}if(t.life<=0){texts.splice(i,1);continue}
+    ctx.font=t.big?'700 28px "Space Grotesk",sans-serif':'700 18px "Space Grotesk",sans-serif';ctx.globalAlpha=Math.min(1,t.life*2);ctx.fillStyle=t.c||'#ffd36e';
+    if(t.big){ctx.shadowColor='rgba(255,211,110,.8)';ctx.shadowBlur=12}
+    ctx.fillText(t.t,t.x,t.y-16);ctx.shadowBlur=0}
+  ctx.globalAlpha=1;
+}
+/* ---------- First atom animation ---------- */
+let flash=0,cine=null;
+/* ---------- Screens: Particles / Molecules ---------- */
+function setView(v){
+  view=v==='m'&&molUnlocked||v==='x'&&accOn()?v:'p';const m=view==='m',x=view==='x',other=m||x;
+  $('nav').classList.toggle('hide',!molUnlocked);
+  $('nav').querySelector('[data-view=x]').classList.toggle('hide',!accOn());
+  for(const b of $('nav').children)b.setAttribute('aria-selected',b.dataset.view===view);
+  $('molView').classList.toggle('hide',!m||mode!=='play');
+  $('accView').classList.toggle('hide',!x||mode!=='play');
+  $('shop').classList.toggle('closed',other||!shopOpen);
+  $('upBtn').classList.toggle('hide',other);
+  updateAcc();
+  if(other){$('hint').style.opacity=0;pops.length=texts.length=beams.length=rings.length=0}
+  for(const b of $('mtabs').children)b.setAttribute('aria-selected',b.dataset.mt===mtab);
+  for(const k of ['r','u','s'])$('mt-'+k).classList.toggle('hide',k!==mtab);
+  $('msList').innerHTML=MS.map((m,i)=>{const d=ms(i),free=i===0,prev=i===0||ms(i-1),can=!d&&!free&&prev&&molT>=m.need*10;
+    const prog=free?molTotT/10:molT/10;
+    return `<div class="ms${d?' done':''}">
+    <div class="top"><h4>Milestone ${i+1}: ${m.name}</h4><span class="st">${d?'Unlocked':'Locked'}</span></div>
+    <div class="need">${free?'Unlocks with your first molecule':`Costs ${fmt(m.need)} molecules${prev?'':` · Unlock Milestone ${i} first`}`}</div>
+    ${d?'':`<div class="bar"><i style="width:${Math.min(100,prog/m.need*100)}%"></i></div>`}
+    <ul>${m.rewards.map(r=>`<li>${r}</li>`).join('')}</ul>
+    ${!d&&!free?`<button class="btn moly mbtn msbuy" data-ms="${i}" ${can?'':'disabled'}>${can?`Buy for ${fmt(m.need)} Molecules`:`Need ${fmt(m.need)} molecules (you have ${fa(molT)})`}</button>`:''}</div>`}).join('')+'<div class="ms soon">More milestones coming soon</div>';
+  dirty=true;updateAtoms();
+}
+$('nav').onclick=e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)};
+/* ---------- Particle Accelerator (unlocked by Milestone 2) ----------
+   Feed part of your particle income into a ring. Two beams circle in opposite directions;
+   collide as they meet at the top. Energy = charge fed in. Collisions give quarks and a chance
+   to discover new particle types, which then spawn on the Particles screen. */
+const GEMS=[
+  {id:'emerald',name:'Emerald',hue:145,mult:50,spawn:.001,minE:1e18,base:.02,cap:.15},
+  {id:'diamond',name:'Diamond',hue:195,mult:250,spawn:.0004,minE:1e24,base:.005,cap:.05},
+  {id:'rainbow',name:'Rainbow',hue:300,mult:1000,spawn:.0001,minE:1e30,base:.001,cap:.01},
+];
+const GEM=Object.fromEntries(GEMS.map(g=>[g.id,g]));
+// a gem tier becomes collector-friendly once the next tier up has been discovered
+const gemAuto=id=>{const i=GEMS.findIndex(g=>g.id===id);return GEMS.slice(i+1).some(g=>acc.found[g.id])};
+let acc={lvl:0,energy:0,found:{},v:3},accPhase=0,accAbs=0,combo=0,lastCross=-1;
+const accOn=()=>ms(1);
+function earn(g){count+=g;earnAcc+=g}
+/* ---------- Particle Accelerator: the leveling system ----------
+   Two beams circle the ring in opposite directions and meet every 1.5 seconds, alternating top and bottom.
+   Click as they meet: Perfect gives 2 Energy, Good gives 1, and each hit in a row adds 10% (up to x3).
+   One hit counts per crossing, and a miss resets the streak. Energy fills the bar; a full bar is a level. */
+const LVL_BONUS=.05; // +5% particle gain per level
+const lvlBonus=()=>1+LVL_BONUS*(acc.lvl||0);
+const needFor=l=>Math.floor(10*1.35**l); // energy for the next level
+const accW=()=>2.1; // beam speed (radians per second); constant so the rhythm never changes
+const accWin=()=>.15; // Perfect window each side (radians); Good is 3x wider
+let accPhaseT=performance.now(),accRate=1;
+const comboMult=()=>Math.min(3,1+.1*combo);
+const pct=p=>p>=.1?(p*100).toFixed(0)+'%':p>=.01?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
+function gainEnergy(e){
+  acc.energy+=e;let ups=0;
+  while(acc.energy>=needFor(acc.lvl)){acc.energy-=needFor(acc.lvl);acc.lvl++;ups++}
+  if(ups){flash=.8;const L=accLayout();for(let i=texts.length-1;i>=0;i--)if(texts[i].lvl)texts.splice(i,1);
+    texts.push({x:L.cx,y:L.cy+L.R*.42+52,life:2.4,t:`Level ${acc.lvl}!`,big:true,c:'#ffe3a3',lvl:true});
+    for(let i=0;i<70&&pops.length<CAP.pops+80;i++){const a=Math.random()*Math.PI*2,sp=120+Math.random()*300;pops.push({x:L.cx,y:L.cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,hue:i%2?200:45})}
+    toast(`Accelerator Level ${acc.lvl}: +${Math.round(LVL_BONUS*acc.lvl*100)}% particle gain`);renderShop()}
+  dirty=true;
+}
+function accTick(dt){
+  if(!accOn())return;
+  accAbs+=accW()*dt;accPhase=accAbs%(Math.PI*2);accPhaseT=performance.now();accRate=speed;
+}
+function collide(){
+  if(!accOn()||mode!=='play')return;
+  // beam position at the exact moment of the input
+  const TAU=Math.PI*2,abs=accAbs+accW()*accRate*Math.max(0,performance.now()-accPhaseT)/1000,th=abs%TAU;
+  const dTop=Math.min(th,TAU-th),dBot=Math.abs(th-Math.PI),bottom=dBot<dTop,d=Math.min(dTop,dBot),win=accWin();
+  const cross=Math.round(abs/Math.PI); // which crossing this is; each one can only be hit once
+  const pt=accPoint(bottom),ty=bottom?pt.y-90:pt.y+70;
+  const qual=d<win?'perfect':d<win*3?'good':'miss';
+  if(qual!=='miss'&&cross===lastCross){texts.push({x:pt.x,y:ty,life:.8,t:'Already collided',c:'#cfd6f5'});return}
+  if(qual==='miss'){
+    if(combo>0)texts.push({x:pt.x,y:ty,life:1,t:'Miss! Streak lost',c:'#ff9a9a'});else texts.push({x:pt.x,y:ty,life:.8,t:'Miss',c:'#ff9a9a'});
+    combo=0;$('accLast').textContent='Missed. Wait for the beams to meet in an Impact zone.';updateAcc();return;
+  }
+  lastCross=cross;
+  const base=qual==='perfect'?2:1,e=base*comboMult();combo++;
+  gainEnergy(e);
+  flash=Math.max(flash,qual==='perfect'?.35:.15);
+  for(let i=0;i<(qual==='perfect'?36:18)&&pops.length<CAP.pops+60;i++){const a=Math.random()*Math.PI*2,sp=80+Math.random()*240;pops.push({x:pt.x,y:pt.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.7,hue:i%2?200:45})}
+  rings.push({x:pt.x,y:pt.y,life:.5,hue:45});
+  texts.push({x:pt.x,y:ty,life:1.1,t:`${qual==='perfect'?'Perfect':'Good'} +${fmtG(e)} Energy${combo>1?` · ${combo} streak`:''}`,big:qual==='perfect'});
+  $('accLast').textContent=`${qual==='perfect'?'Perfect':'Good'} collision: +${fmtG(e)} Energy.`;
+  updateAcc();
+}
+$('collideBtn').addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();collide()}});
+$('collideBtn').onclick=e=>{if(e.detail===0)collide()};
+cv.addEventListener('pointerdown',()=>{if(view==='x'&&mode==='play')collide()});
+addEventListener('keydown',e=>{if(e.code==='Space'&&view==='x'&&mode==='play'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();collide()}});
+function updateAcc(){
+  if(!accOn())return;
+  const need=needFor(acc.lvl);
+  $('accLvl').textContent=`Level ${acc.lvl}`;$('accLvlBig').textContent=`Level ${acc.lvl}`;
+  $('accXp').textContent=`${fmtG(Math.floor(acc.energy*10)/10)} / ${fmt(need)} Energy`;
+  $('accBar').style.width=Math.min(100,acc.energy/need*100)+'%';
+  $('accNext').textContent=`Next level: +${Math.round(LVL_BONUS*100)}% particle gain`;
+  $('accBonus').textContent=`+${Math.round(LVL_BONUS*acc.lvl*100)}% particle gain`;
+  $('accInfo').innerHTML=`<div>Perfect hit: <b>2 Energy</b> · Good hit: <b>1 Energy</b></div><div>Streak: <b>${combo}</b> (×${comboMult().toFixed(1)} Energy, max ×3)</div><div>One hit per crossing. A miss resets your streak.</div>`;
+}
+function renderDisc(){}
+function accLayout(){ // keep the ring clear of the top bar and the card below it
+  const wide=W>=760,top=W<=520?200:150;
+  if(wide){const R=Math.max(80,Math.min((W-362)*.32,(H-top-215)/2-12));return{wide,cx:(W-346)/2,cy:top+R+14,R}}
+  const R=Math.max(60,Math.min(W*.36,(H*.48-top)/2-8));return{wide,cx:W/2,cy:top+R+14,R};
+}
+function accPoint(bottom){const L=accLayout();return{x:L.cx,y:bottom?L.cy+L.R:L.cy-L.R}}
+function drawAccel(dt){
+  const {cx,cy,R}=accLayout(),th=accPhase,top=-Math.PI/2,win=accWin();
+  const glow=Math.min(1,combo/20);
+  ctx.lineCap='round';
+  ctx.globalAlpha=.15+.25*glow;ctx.strokeStyle='#7fd3ff';ctx.lineWidth=26;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+  ctx.globalAlpha=.5;ctx.strokeStyle='#cfe9ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R+13,0,7);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,R-13,0,7);ctx.stroke();
+  for(const z of [top,top+Math.PI]){ // impact zones at the top and bottom
+    ctx.globalAlpha=.35;ctx.strokeStyle='#ffd36e';ctx.lineWidth=26;ctx.beginPath();ctx.arc(cx,cy,R,z-win*3,z+win*3);ctx.stroke();
+    ctx.globalAlpha=.9;ctx.strokeStyle='#fff3c4';ctx.lineWidth=26;ctx.beginPath();ctx.arc(cx,cy,R,z-win,z+win);ctx.stroke();
+  }
+  ctx.globalAlpha=1;ctx.fillStyle='#ffe3a3';ctx.font='600 14px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('IMPACT',cx,cy-R-26);ctx.fillText('IMPACT',cx,cy+R+34);
+  for(const [dir,hue] of [[1,200],[-1,45]]){
+    const a=top+dir*th;
+    for(let k=12;k>=0;k--){const ak=a-dir*k*.045,x=cx+Math.cos(ak)*R,y=cy+Math.sin(ak)*R,sz=(26-k*1.6)*(1+glow*.5);ctx.globalAlpha=(1-k/13)*.9;ctx.drawImage(sprite(hue),x-sz,y-sz,sz*2,sz*2)}
+  }
+  ctx.globalAlpha=1;
+  // center: level and progress ring
+  const need=needFor(acc.lvl),k=Math.min(1,acc.energy/need);
+  ctx.globalAlpha=.25;ctx.strokeStyle='#ffffff';ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,R*.42,0,7);ctx.stroke();
+  ctx.globalAlpha=1;ctx.strokeStyle='#ffd36e';ctx.beginPath();ctx.arc(cx,cy,R*.42,-Math.PI/2,-Math.PI/2+k*Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#e8ecff';ctx.font='700 34px "Space Grotesk",sans-serif';ctx.fillText(acc.lvl,cx,cy+8);
+  ctx.fillStyle='#9ba2cc';ctx.font='500 13px Inter,sans-serif';ctx.fillText('LEVEL',cx,cy-24);
+  if(combo>1){ctx.fillStyle='#ffe3a3';ctx.font='600 14px Inter,sans-serif';ctx.fillText(`${combo} streak`,cx,cy+32)}
+}
+function drawGemShape(kind,x,y,R,hue){
+  ctx.save();ctx.translate(x,y);ctx.rotate(time*(kind==='diamond'?.8:1.2));
+  ctx.strokeStyle=kind==='diamond'?'rgba(235,250,255,.95)':`hsla(${hue},100%,80%,.95)`;ctx.lineWidth=2;
+  const n=kind==='emerald'?6:kind==='diamond'?4:5,r=R*1.9;
+  ctx.beginPath();for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,rr=kind==='rainbow'&&k%2?r*.55:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.stroke();
+  if(kind==='rainbow'){ctx.beginPath();for(let k=0;k<=10;k++){const a=k/10*Math.PI*2,rr=k%2?r*.5:r*1.15;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.stroke()}
+  ctx.restore();
+}
+/* a slowly turning molecule: one center atom bonded to four (tetrahedral), drawn in simple 3D */
+const TETRA=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(c=>c/Math.sqrt(3)));
+function molPoints(t,size){
+  const a=t*.5,b=.35*Math.sin(t*.3),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  return [[0,0,0]].concat(TETRA).map(([x,y,z],i)=>{
+    let X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*cb-Z*sb;Z=y*sb+Z*cb;
+    const f=1/(1+Z*.35);return{x:X*size*f,y:Y*size*f,z:Z,f,center:i===0};
+  });
+}
+function drawAtomBall(x,y,r,hue,light){
+  ctx.drawImage(sprite(hue),x-r*2.6,y-r*2.6,r*5.2,r*5.2);
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.35,0,x,y,r);
+  g.addColorStop(0,'#fff');g.addColorStop(.4,`hsl(${hue},90%,${light}%)`);g.addColorStop(1,`hsl(${hue},80%,${light-28}%)`);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+}
+function drawMolecule(t,s,bondK=1){
+  const inView=view==='m'&&mode==='play',wide=W>=760;
+  const cx=inView&&wide?(W-346)/2:W/2,cy=inView?(wide?H*.42:H*.27):H*.42,size=Math.min(inView&&wide?W-362:W,inView&&!wide?H*.5:H)*.2*s;
+  const P=molPoints(t,size),c=P[0];
+  // bonds
+  ctx.lineCap='round';
+  for(let i=1;i<P.length;i++){const p=P[i],k=bondK;
+    const ex=c.x+(p.x-c.x)*k,ey=c.y+(p.y-c.y)*k;
+    ctx.globalAlpha=.35;ctx.strokeStyle='#5af0c8';ctx.lineWidth=14*s;ctx.beginPath();ctx.moveTo(cx+c.x,cy+c.y);ctx.lineTo(cx+ex,cy+ey);ctx.stroke();
+    ctx.globalAlpha=1;ctx.strokeStyle='#d8fff3';ctx.lineWidth=4*s;ctx.stroke();
+  }
+  // atoms, back to front
+  const order=P.map((p,i)=>i).sort((a,b)=>P[b].z-P[a].z);
+  for(const i of order){const p=P[i];drawAtomBall(cx+p.x,cy+p.y,(p.center?30:20)*s*p.f,p.center?165:275,p.center?62:70)}
+}
+function startMolCine(replay){
+  molUnlocked=true;dirty=true;if(!replay)save(true);
+  const cx=W/2,cy=H*.42;
+  cine={type:'mol',t:0,boom:false,shown:false,
+    from:[0,1,2,3,4].map(i=>{const a=i/5*Math.PI*2+Math.random()*.5,d=Math.max(W,H)*.75;return{x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d}})};
+  mode='cine';setAdmin(false);closeAsk();$('atomBtn').classList.add('hide');
+  $('game').classList.add('hide');$('molCineText').classList.add('hide');$('molCine').classList.remove('hide');
+}
+$('molCineBtn').onclick=()=>{
+  cine=null;$('molCine').classList.add('hide');$('game').classList.remove('hide');
+  mode='play';setView('m');save(true);
+};
+function drawMolCine(dt){
+  const c=cine;c.t+=dt;const t=c.t,cx=W/2,cy=H*.42,FLY=1.8,BOND=2.7;
+  time+=dt;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff';
+  for(const st of stars){ctx.globalAlpha=(.3+.35*Math.sin(time*1.4+st.t))*.7;ctx.fillRect(st.x*W-st.r,st.y*H-st.r,st.r*2,st.r*2)}
+  ctx.globalAlpha=1;
+  const size=Math.min(W,H)*.2,P=molPoints(0,size);
+  if(t<FLY){
+    // atoms spiral in from the edges toward their places
+    for(let i=0;i<5;i++){
+      const k=Math.min(1,t/FLY),e=1-(1-k)**3,f=c.from[i],to=P[i];
+      const sw=(1-e)*1.2,ang=Math.atan2(f.y-cy,f.x-cx)+sw,dist=Math.hypot(f.x-cx,f.y-cy)*(1-e);
+      const x=cx+to.x*e+Math.cos(ang)*dist*(1-e)*0+((f.x-cx)*(1-e))*Math.cos(sw)-((f.y-cy)*(1-e))*Math.sin(sw),
+            y=cy+to.y*e+((f.x-cx)*(1-e))*Math.sin(sw)+((f.y-cy)*(1-e))*Math.cos(sw);
+      for(let j=1;j<6;j++){ctx.globalAlpha=.12*(6-j);const kk=Math.max(0,k-j*.02),ee=1-(1-kk)**3,s2=(1-ee)*1.2;
+        const tx=cx+to.x*ee+((f.x-cx)*(1-ee))*Math.cos(s2)-((f.y-cy)*(1-ee))*Math.sin(s2),ty=cy+to.y*ee+((f.x-cx)*(1-ee))*Math.sin(s2)+((f.y-cy)*(1-ee))*Math.cos(s2);
+        ctx.drawImage(sprite(i?275:165),tx-20,ty-20,40,40)}
+      ctx.globalAlpha=1;drawAtomBall(x,y,(i?20:30)*P[i].f,i?275:165,i?70:62);
+    }
+  }else if(t<BOND){
+    const k=(t-FLY)/(BOND-FLY);
+    drawMolecule(0,1,Math.min(1,k*1.3));
+  }else{
+    if(!c.boom){c.boom=true;flash=1.1}
+    const b=t-BOND;
+    for(let i=0;i<2;i++){const rr=(b-i*.15)*950;if(rr>0&&b<1.2){ctx.globalAlpha=Math.max(0,1-b/1.1);ctx.strokeStyle=i?'#d9b3ff':'#5af0c8';ctx.lineWidth=6-i*3;ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.stroke()}}
+    ctx.globalAlpha=1;
+    const k=Math.min(1,b/.6),s=1+.12*Math.sin(k*Math.PI);
+    drawMolecule(b,s);
+    if(b>.8&&!c.shown){c.shown=true;$('molCineText').classList.remove('hide');$('molCineBtn').focus()}
+  }
+  drawFlash(dt);
+}
+function drawFlash(dt){if(flash<=0)return;ctx.globalAlpha=Math.min(1,flash)*.85;ctx.fillStyle='#f3e6ff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;flash-=dt*1.6}
+function startCine(replay){
+  const cx=W/2,cy=H*.4;
+  const src=parts.map(p=>({x:p.dx??p.x,y:p.y,hue:p.hue}));
+  const got=replay?10:doReset();
+  const extra=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,hue:185+Math.random()*100}));
+  cine={t:0,boom:false,shown:false,pts:src.concat(extra).map(p=>({...p,a0:Math.atan2(p.y-cy,p.x-cx),r0:Math.hypot(p.x-cx,p.y-cy),d:Math.random()*.6}))};
+  mode='cine';setAdmin(false);closeAsk();
+  $('game').classList.add('hide');$('cineText').classList.add('hide');$('cine').classList.remove('hide');
+  $('cineGot').textContent=`+${fa(got)} ${got===10?'Atom':'Atoms'}`;
+}
+$('cineBtn').onclick=()=>{
+  cine=null;$('cine').classList.add('hide');$('game').classList.remove('hide');
+  mode='play';tab='a';setShop(true);renderShop();$('hint').style.opacity=0;
+};
+function drawAtom(cx,cy,s,t){
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,170*s);
+  g.addColorStop(0,'rgba(196,139,255,.55)');g.addColorStop(1,'rgba(196,139,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,170*s,0,7);ctx.fill();
+  for(let i=0;i<3;i++){
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(i*Math.PI/3+t*.15);
+    ctx.strokeStyle='rgba(225,195,255,.65)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,115*s,38*s,0,0,7);ctx.stroke();
+    const a=t*2.6+i*2.1,ex=Math.cos(a)*115*s,ey=Math.sin(a)*38*s;
+    const eg=ctx.createRadialGradient(ex,ey,0,ex,ey,16*s);eg.addColorStop(0,'#fff');eg.addColorStop(.35,'#8fd8ff');eg.addColorStop(1,'rgba(143,216,255,0)');
+    ctx.fillStyle=eg;ctx.beginPath();ctx.arc(ex,ey,16*s,0,7);ctx.fill();
+    ctx.restore();
+  }
+  const n=ctx.createRadialGradient(cx-6*s,cy-6*s,0,cx,cy,28*s);
+  n.addColorStop(0,'#fff');n.addColorStop(.45,'#e2c0ff');n.addColorStop(1,'#9b5de5');
+  ctx.fillStyle=n;ctx.shadowColor='#c48bff';ctx.shadowBlur=40*s;ctx.beginPath();ctx.arc(cx,cy,26*s,0,7);ctx.fill();ctx.shadowBlur=0;
+}
+function drawCine(dt){
+  const c=cine;c.t+=dt;const t=c.t,cx=W/2,cy=H*.4,BOOM=2.1;
+  time+=dt;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff';
+  for(const st of stars){ctx.globalAlpha=(.3+.35*Math.sin(time*1.4+st.t))*(t<BOOM?1-t/BOOM*.6:.6);ctx.beginPath();ctx.arc(st.x*W,st.y*H,st.r,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  if(t<BOOM){
+    // everything spirals into the center
+    for(const p of c.pts){
+      const k=Math.max(0,Math.min(1,(t-p.d)/(BOOM-.6))),e=k*k*k;
+      if(k>=1)continue;
+      const a=p.a0+e*4,r=p.r0*(1-e),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+      const R=5+4*(1-e);
+      const g=ctx.createRadialGradient(x,y,0,x,y,R*2.6);
+      g.addColorStop(0,`hsla(${p.hue},100%,88%,1)`);g.addColorStop(1,`hsla(${p.hue},100%,60%,0)`);
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*2.6,0,7);ctx.fill();
+    }
+    const core=8+(t/BOOM)**2*60,cg=ctx.createRadialGradient(cx,cy,0,cx,cy,core);
+    cg.addColorStop(0,'#fff');cg.addColorStop(.4,'rgba(214,170,255,.8)');cg.addColorStop(1,'rgba(196,139,255,0)');
+    ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,core,0,7);ctx.fill();
+  }else{
+    if(!c.boom){c.boom=true;flash=1.2}
+    const b=t-BOOM;
+    for(let i=0;i<2;i++){const rr=(b-i*.15)*950;if(rr>0&&b<1.2){ctx.globalAlpha=Math.max(0,1-b/1.1);ctx.strokeStyle=i?'#8fd8ff':'#e2c0ff';ctx.lineWidth=6-i*3;ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.stroke()}}
+    ctx.globalAlpha=1;
+    const k=Math.min(1,b/.7),s=1+2.2*(k-1)**3+1.2*(k-1)**2; // ease out with a little overshoot
+    drawAtom(cx,cy,Math.max(0,s),t);
+    if(b>.8&&!c.shown){c.shown=true;$('cineText').classList.remove('hide');$('cineBtn').focus()}
+  }
+  drawFlash(dt);
+}
+/* ---------- Version and live updates ---------- */
+const GAME_VERSION='1.0.1';
+$('verLabel').textContent='Version '+GAME_VERSION;
+// version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
+let notes=[];
+const vnum=v=>String(v).split('.').map(n=>+n||0);
+const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+async function fetchVersion(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();notes=j.notes||[];return j}
+function showNotes(title,from,to){
+  const list=notes.filter(n=>newer(n.version,from)&&!newer(n.version,to));
+  if(!list.length)return false;
+  $('wnTitle').textContent=title;
+  $('wnList').innerHTML=list.map(n=>`<section><h3>Version ${esc(n.version)}${n.date?` <small>${esc(n.date)}</small>`:''}</h3><ul>${(n.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul></section>`).join('');
+  $('whatsNew').classList.remove('hide');$('wnClose').focus();return true;
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let latest=null;
+async function checkUpdate(){
+  try{
+    const j=await fetchVersion();latest=j.version;
+    if(latest&&newer(latest,GAME_VERSION)){$('updNew').textContent=latest;$('updBar').classList.remove('hide')}
+  }catch(e){}
+}
+// after an update: show what changed since the version this player last saw
+(async()=>{
+  let seen=null;try{seen=localStorage.getItem('pidle.beta.seenVersion')}catch(e){}
+  try{await fetchVersion()}catch(e){}
+  if(seen&&newer(GAME_VERSION,seen))showNotes(`What's New in ${GAME_VERSION}`,seen,GAME_VERSION);
+  try{localStorage.setItem('pidle.beta.seenVersion',GAME_VERSION)}catch(e){}
+})();
+// Update Now: fetch the newest game into the offline cache, then reload into it
+$('updBtn').onclick=async()=>{
+  if(mode!=='title')save(true);
+  $('updBtn').textContent='Updating…';
+  try{
+    const fresh=await fetch(location.pathname,{cache:'no-store'});
+    if(fresh.ok&&'caches' in window){const c=await caches.open('particle-incremental-beta');await c.put(location.pathname,fresh.clone());await c.put(new URL('index.html',location.href).pathname,fresh)}
+  }catch(e){}
+  location.reload();
+};
+$('updLater').onclick=()=>$('updBar').classList.add('hide');
+$('updNotes').onclick=()=>showNotes(`Coming in ${latest}`,GAME_VERSION,latest);
+$('wnClose').onclick=()=>$('whatsNew').classList.add('hide');
+$('verLabel').onclick=()=>{showNotes('Changelog','0.0.0',GAME_VERSION)};
+setInterval(checkUpdate,60000);addEventListener('focus',checkUpdate);setTimeout(checkUpdate,3000);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
