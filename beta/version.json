@@ -1,6 +1,13 @@
 {
-  "version": "1.0.37",
+  "version": "1.0.38",
   "notes": [
+    {
+      "version": "1.0.38",
+      "date": "December 14, 2026",
+      "changes": [
+        "New Matter upgrade: Matter Compression (5 Matter). Matter forms twice as fast, so 10% a minute becomes 10% every 30 seconds. Works with the level 30 cap too (20% every 30 seconds)."
+      ]
+    },
     {
       "version": "1.0.37",
       "date": "December 14, 2026",

@@ -20,3 +20,4 @@ currency,upgrade,description,base cost,cost growth per level,max level,max with 
 "Molecules","Unlock Matter","Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 10% a minute (20% at Accelerator level 30).","1000","1","1","1","From the start"
 "Matter","Auto-Collide","The Particle Accelerator scores a Good collision for you on every crossing you do not hit yourself. You can still go for Perfect hits.","1","1","1","1","From the start"
 "Matter","Dense Energy","Triples the Energy you gain in the Particle Accelerator.","1","1","1","1","From the start"
+"Matter","Matter Compression","Matter forms twice as fast: 10% a minute becomes 10% every 30 seconds.","5","1","1","1","From the start"

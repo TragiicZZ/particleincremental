@@ -700,7 +700,9 @@ const MAT_BASE=1000,MAT_RATE=.01,MAT_CAP_MAX=.2;
 const matCap=()=>acc.lvl>=30?.2:.1; // Matter per minute cap: 10%, 20% at Accelerator level 30
 const matFull=()=>MAT_BASE*matCap()/MAT_RATE; // molecules fed that reach the cap
 const matOn=()=>!!lv.m_matter;
-const matRate=()=>Math.min(matCap(),matFed/MAT_BASE*MAT_RATE); // Matter per minute
+const matBase=()=>Math.min(matCap(),matFed/MAT_BASE*MAT_RATE); // Matter per minute from what you fed (the capped part)
+const matSpeed=()=>lv.t_speed?2:1; // Matter Compression: forms twice as fast
+const matRate=()=>matBase()*matSpeed(); // Matter per minute
 function feedMatter(frac){
   const roomT=Math.max(0,Math.ceil((matFull()-matFed)*10)),amtT=Math.min(Math.floor(molT*frac),roomT);
   if(amtT<=0){toast(roomT<=0?`The Matter core is full for now (${matCap()*100}% a minute).`:'You have no molecules to feed.');return}
@@ -755,6 +757,7 @@ const UP=[
   /* Matter upgrades: paid in Matter, kept through every reset */
   {id:'t_auto',cur:'t',name:'Auto-Collide',desc:'The Particle Accelerator scores a Good collision for you on every crossing you do not hit yourself. You can still go for Perfect hits.',base:1,mult:1,max:1,eff:l=>l?'Owned':'Off'},
   {id:'t_energy',cur:'t',name:'Dense Energy',desc:'Triples the Energy you gain in the Particle Accelerator.',base:1,mult:1,max:1,eff:l=>l?'×3 Energy':'×1 Energy'},
+  {id:'t_speed',cur:'t',name:'Matter Compression',desc:'Matter forms twice as fast: 10% a minute becomes 10% every 30 seconds.',base:5,mult:1,max:1,eff:l=>l?'×2 speed':'×1 speed'},
   {id:'a_xp',cur:'a',name:'Energy Surge',desc:'Each level adds +0.5× to the Energy you gain in the Particle Accelerator (not compounding).',base:15e9,mult:3,max:10,reqMs:1,eff:l=>xf(1+.5*l)},
   {id:'a_keep',cur:'a',name:'Keep Collector',desc:'Every reset starts you with a level 1 Particle Collector.',base:10,mult:1,max:1,eff:l=>l?'Starts at level 1':'Starts at level 0'},
 ];
@@ -1684,7 +1687,7 @@ function updateMat(){
   const r=matRate(),fr=matter%1;
   setT($('matBig'),`${fmtMat(matter)} Matter`);setT($('matAmt'),`${fmtMat(matter)} Matter`);
   setT($('matRateTxt'),r>0?`+${fmtMat(r)} Matter per minute`:'Feed molecules below to start forming Matter');
-  setT($('matFedTxt'),`${fmt(Math.min(matFed,matFull()))} / ${fmt(matFull())} molecules fed (${+(r*100).toFixed(2)}% a minute, max ${matCap()*100}%)`);
+  setT($('matFedTxt'),`${fmt(Math.min(matFed,matFull()))} / ${fmt(matFull())} molecules fed (${+(matBase()*100).toFixed(2)}% a minute, max ${matCap()*100}%${matSpeed()>1?`, ×${matSpeed()} speed`:''})`);
   setW($('matFedBar'),Math.min(100,matFed/matFull()*100).toFixed(2)+'%');
   setT($('matCapTxt'),`Every 1,000 molecules fed adds 1% of a Matter per minute, up to ${matCap()*100}% a minute${acc.lvl>=30?'':' (20% at Accelerator level 30)'}`);
   setT($('matHave'),`You have ${fa(molT)} molecules`);
@@ -1845,7 +1848,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.37';
+const GAME_VERSION='1.0.38';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

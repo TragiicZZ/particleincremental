@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.37). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.38). Do not edit by hand; it updates itself.
 
 ## How costs work
 
@@ -453,6 +453,7 @@ Normal levels cost **×2.5** the previous one.
 |---|---|---|---|---|---|
 | **Auto-Collide** | The Particle Accelerator scores a Good collision for you on every crossing you do not hit yourself. You can still go for Perfect hits. | 1 matter | ×1 | 1 | From the start |
 | **Dense Energy** | Triples the Energy you gain in the Particle Accelerator. | 1 matter | ×1 | 1 | From the start |
+| **Matter Compression** | Matter forms twice as fast: 10% a minute becomes 10% every 30 seconds. | 5 matter | ×1 | 1 | From the start |
 
 ### Matter upgrade costs by level
 
