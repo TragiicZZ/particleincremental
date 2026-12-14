@@ -1,6 +1,15 @@
 {
-  "version": "1.0.21",
+  "version": "1.0.22",
   "notes": [
+    {
+      "version": "1.0.22",
+      "date": "December 14, 2026",
+      "changes": [
+        "Milestones after the first are no longer bought. Milestone 2 now unlocks on its own once you have earned 20 molecules in total, and nothing is spent.",
+        "Molecules you spend on upgrades still count toward that total.",
+        "Milestone 1 is unchanged: it still unlocks with your first molecule."
+      ]
+    },
     {
       "version": "1.0.21",
       "date": "December 14, 2026",

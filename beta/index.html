@@ -591,9 +591,14 @@ const MS=[
   {need:1,name:'First Molecule',rewards:['×2 particle gain','×1.5 particle spawn rate','×1.5 atom gain','×1.25 collector speed','+5 max level on every capped upgrade']},
   {need:20,name:'Molecular Momentum',rewards:['×5 particle gain','+10 max level on every capped atom upgrade','Start every run with Atomic Collection level 1','Free Keep Collector, kept through molecule resets','Removes the 5B atom reset cap','Unlocks the Particle Accelerator']},
 ];
-// Milestone 1 unlocks with your first molecule; later milestones are bought with molecules
-let msBought={};
-const ms=i=>i===0?molTotT>=10:!!msBought[i];
+// Milestone 1 unlocks with your first molecule; later milestones unlock once your molecules earned in total
+// reach their goal. Nothing is spent, and molecules spent on upgrades still count toward the total.
+let msBought={}; // milestones already unlocked (kept even if the total is later changed in the admin menu)
+const ms=i=>i===0?molTotT>=10:!!msBought[i]||(ms(i-1)&&molTotT>=MS[i].need*10);
+function checkMilestones(){
+  for(let i=1;i<MS.length;i++)if(!msBought[i]&&ms(i)){msBought[i]=true;flash=1;dirty=true;save(true);
+    toast(`Milestone ${i+1} unlocked: ${MS[i].name}!`);setView(view);renderShop()}
+}
 function buyMilestone(i){
   const m=MS[i];if(!m||ms(i)||!ms(i-1)||molT<m.need*10)return;
   molT-=m.need*10;msBought[i]=true;flash=1;dirty=true;save(true);
@@ -1110,6 +1115,7 @@ function autoBuy(cur){ // keeps buying affordable upgrades: highest priority fir
   return n;
 }
 function automation(real){
+  checkMilestones();
   if(ms(1)&&!(lv.a_collect>=1)){lv.a_collect=1;dirty=true;renderShop()} // Milestone 2 perk
   if(ms(1)&&!lv.a_keep){lv.a_keep=1;if(!(lv.auto>=1))lv.auto=1;dirty=true;renderShop()} // Milestone 2: free Keep Collector
   if(lv.m_passive){ // passive atoms: a share of the current atom reset, every second
@@ -1329,14 +1335,14 @@ function setView(v){
   if(other){$('hint').style.opacity=0;pops.length=texts.length=beams.length=rings.length=0}
   for(const b of $('mtabs').children)b.setAttribute('aria-selected',b.dataset.mt===mtab);
   for(const k of ['r','u','s'])$('mt-'+k).classList.toggle('hide',k!==mtab);
-  $('msList').innerHTML=MS.map((m,i)=>{const d=ms(i),free=i===0,prev=i===0||ms(i-1),can=!d&&!free&&prev&&molT>=m.need*10;
-    const prog=free?molTotT/10:molT/10;
+  $('msList').innerHTML=MS.map((m,i)=>{const d=ms(i),free=i===0,prev=i===0||ms(i-1);
+    const prog=molTotT/10;
     return `<div class="ms${d?' done':''}">
     <div class="top"><h4>Milestone ${i+1}: ${m.name}</h4><span class="st">${d?'Unlocked':'Locked'}</span></div>
-    <div class="need">${free?'Unlocks with your first molecule':`Costs ${fmt(m.need)} molecules${prev?'':` · Unlock Milestone ${i} first`}`}</div>
+    <div class="need">${free?'Unlocks with your first molecule':`Unlocks at ${fmt(m.need)} molecules earned in total${d?'':` (you have earned ${fa(molTotT)})`}${prev?'':` · Unlock Milestone ${i} first`}`}</div>
     ${d?'':`<div class="bar"><i style="width:${Math.min(100,prog/m.need*100)}%"></i></div>`}
     <ul>${m.rewards.map(r=>`<li>${r}</li>`).join('')}</ul>
-    ${!d&&!free?`<button class="btn moly mbtn msbuy" data-ms="${i}" ${can?'':'disabled'}>${can?`Buy for ${fmt(m.need)} Molecules`:`Need ${fmt(m.need)} molecules (you have ${fa(molT)})`}</button>`:''}</div>`}).join('')+'<div class="ms soon">More milestones coming soon</div>';
+    </div>`}).join('')+'<div class="ms soon">More milestones coming soon</div>';
   dirty=true;updateAtoms();
 }
 $('nav').onclick=e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)};
@@ -1596,7 +1602,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.21';
+const GAME_VERSION='1.0.22';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
