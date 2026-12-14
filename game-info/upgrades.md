@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.36). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.37). Do not edit by hand; it updates itself.
 
 ## How costs work
 
@@ -404,7 +404,7 @@ Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each cost
 | **Energy Catalyst** | Multiplies the Energy you gain in the Particle Accelerator: ×3 at level 1, ×6 at level 2. Level 2 unlocks with Milestone 3. Stacks with Energy Surge. | 100 molecules | ×10 | 2 | Milestone 2 |
 | **Passive Atoms** | Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level. | 500 molecules | ×2.5 | 10 | From the start |
 | **Auto-Buy Atom Upgrades** | Automatically buys atom upgrades, cheapest first. | 1.00K molecules | ×1 | 1 | From the start |
-| **Unlock Matter** | Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 10% a minute. | 1.00K molecules | ×1 | 1 | From the start |
+| **Unlock Matter** | Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 10% a minute (20% at Accelerator level 30). | 1.00K molecules | ×1 | 1 | From the start |
 
 ### Molecules upgrade costs by level
 
@@ -452,7 +452,7 @@ Normal levels cost **×2.5** the previous one.
 | Upgrade | What it does | First cost | Cost × per level | Max level | Unlocks |
 |---|---|---|---|---|---|
 | **Auto-Collide** | The Particle Accelerator scores a Good collision for you on every crossing you do not hit yourself. You can still go for Perfect hits. | 1 matter | ×1 | 1 | From the start |
-| **Dense Energy** | Doubles the Energy you gain in the Particle Accelerator. | 1 matter | ×1 | 1 | From the start |
+| **Dense Energy** | Triples the Energy you gain in the Particle Accelerator. | 1 matter | ×1 | 1 | From the start |
 
 ### Matter upgrade costs by level
 

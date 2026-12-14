@@ -1,6 +1,14 @@
 {
-  "version": "1.0.36",
+  "version": "1.0.37",
   "notes": [
+    {
+      "version": "1.0.37",
+      "date": "December 14, 2026",
+      "changes": [
+        "New Accelerator reward at level 30: the Matter cap goes up to 20% a minute (20,000 molecules fed).",
+        "Dense Energy now gives ×3 Energy (was ×2)."
+      ]
+    },
     {
       "version": "1.0.36",
       "date": "December 14, 2026",

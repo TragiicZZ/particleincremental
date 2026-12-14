@@ -1,6 +1,6 @@
 # Progression and formulas
 
-Generated from the game code (version 1.0.36).
+Generated from the game code (version 1.0.37).
 
 ## Particles
 - Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).
@@ -31,7 +31,7 @@ Generated from the game code (version 1.0.36).
 
 ## Matter (molecule upgrade: Unlock Matter, 1,000 molecules)
 - Feed molecules into the core; they are used up.
-- Matter per minute = 1% for every 1,000 molecules fed, up to 10% a minute (10,000 fed).
+- Matter per minute = 1% for every 1,000 molecules fed, up to 10% a minute (10,000 fed), or 20% a minute (20,000 fed) at Accelerator level 30.
 - What you fed is kept through molecule resets, and Matter keeps forming while minimized.
 
 ## Particle Accelerator (leveling)
@@ -41,4 +41,5 @@ Generated from the game code (version 1.0.36).
 - Level 15: ×2 atom gain, and every level (including earlier ones) gives +10% particle gain instead of +5%.
 - Level 20: ×1.5 molecule gain.
 - Level 25: ×2 collector speed, and +10% atom gain per level (earlier levels too).
+- Level 30: Matter cap raised to 20% a minute (20,000 molecules fed).
 - Example: level 1 needs 10 total Energy, level 5 needs 98 total Energy, level 10 needs 541 total Energy, level 20 needs 11.51K total Energy, level 30 needs 232K total Energy.
