@@ -660,7 +660,7 @@ function pay(u,c){if(isA(u))atomsT-=c*10;else if(isM(u))molT-=c*10;else if(u.cur
 const costLabel=(u,c)=>u.cur==='q'?`${fmtC(c)} ${c===1?'Quark':'Quarks'}`:isA(u)?`${fmtC(c)} ${c===1?'Atom':'Atoms'}`:isM(u)?`${fmtC(c)} ${c===1?'Molecule':'Molecules'}`:fmtC(c);
 const locked=u=>u.reqGem?!acc.found[u.reqGem]:u.req&&lv[u.req.id]<u.req.lv;
 // Levels past an upgrade's original cap (unlocked by milestones) cost an extra x1.75 for each level over
-const OVERCAP=1.75;
+const OVERCAP=2;
 const costAt=(u,l)=>Math.floor(u.base*u.mult**l*(u.max!==Infinity&&l>=u.max?OVERCAP**(l-u.max+1):1));
 const cost=u=>costAt(u,lv[u.id]);
 function renderShop(){
@@ -1596,7 +1596,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.18';
+const GAME_VERSION='1.0.19';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

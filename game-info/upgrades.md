@@ -1,19 +1,19 @@
 # Upgrades
 
-Generated from the game code (version 1.0.18). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.19). Do not edit by hand; it updates itself.
 
 ## How costs work
 
 **Normal levels:** each level costs the previous level's price × the upgrade's cost growth.
 
-**Overcap levels** (the extra levels milestones unlock past the original cap) stack a second multiplier on top: the 1st overcap level costs an extra ×1.75, the 2nd an extra ×1.75² (3.06), the 3rd ×1.75³ (5.36), and so on.
+**Overcap levels** (the extra levels milestones unlock past the original cap) stack a second multiplier on top: the 1st overcap level costs an extra ×2, the 2nd an extra ×2² (4), the 3rd ×2³ (8), and so on.
 
-So past the cap, each level costs the previous one × (cost growth × 1.75).
+So past the cap, each level costs the previous one × (cost growth × 2).
 
 **Example, More Particles** (cost growth ×1.7, cap 30):
 - Level 30: 96.39M (normal)
-- Level 31: 96.39M × 1.7 × 1.75 = 287M (1st overcap level)
-- Level 32: 287M × 1.7 × 1.75 = 853M (2nd overcap level)
+- Level 31: 96.39M × 1.7 × 2 = 328M (1st overcap level)
+- Level 32: 328M × 1.7 × 2 = 1.11B (2nd overcap level)
 
 In each table, **× vs previous** shows the real jump between levels, so you can see where it speeds up.
 
@@ -86,7 +86,7 @@ Normal levels cost **×1.55** the previous one.
 | 50 | 21.20B | ×1.55 | normal | 59.73B |
 
 #### More Particles
-Normal levels cost **×1.7** the previous one. Levels 31-35 are overcap: each costs the previous × 1.7 × 1.75 = **×2.975**.
+Normal levels cost **×1.7** the previous one. Levels 31-35 are overcap: each costs the previous × 1.7 × 2 = **×3.4**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -120,14 +120,14 @@ Normal levels cost **×1.7** the previous one. Levels 31-35 are overcap: each co
 | 28 | 33.35M | ×1.7 | normal | 81.00M |
 | 29 | 56.70M | ×1.7 | normal | 138M |
 | 30 | 96.39M | ×1.7 | normal | 234M |
-| 31 | 287M | ×2.975 | overcap #1: extra ×1.75 | 521M |
-| 32 | 853M | ×2.975 | overcap #2: extra ×3.06 | 1.37B |
-| 33 | 2.54B | ×2.975 | overcap #3: extra ×5.36 | 3.91B |
-| 34 | 7.55B | ×2.975 | overcap #4: extra ×9.38 | 11.46B |
-| 35 | 22.46B | ×2.975 | overcap #5: extra ×16.41 | 33.93B |
+| 31 | 328M | ×3.4 | overcap #1: extra ×2 | 562M |
+| 32 | 1.11B | ×3.4 | overcap #2: extra ×4 | 1.68B |
+| 33 | 3.79B | ×3.4 | overcap #3: extra ×8 | 5.46B |
+| 34 | 12.88B | ×3.4 | overcap #4: extra ×16 | 18.35B |
+| 35 | 43.80B | ×3.4 | overcap #5: extra ×32 | 62.14B |
 
 #### Gain Multiplier
-Normal levels cost **×6** the previous one. Levels 21-25 are overcap: each costs the previous × 6 × 1.75 = **×10.5**.
+Normal levels cost **×6** the previous one. Levels 21-25 are overcap: each costs the previous × 6 × 2 = **×12**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -151,14 +151,14 @@ Normal levels cost **×6** the previous one. Levels 21-25 are overcap: each cost
 | 18 | 4.23Qa | ×6 | normal | 5.08Qa |
 | 19 | 25.39Qa | ×6 | normal | 30.47Qa |
 | 20 | 152Qa | ×6 | normal | 183Qa |
-| 21 | 1.60Qi | ×10.5 | overcap #1: extra ×1.75 | 1.78Qi |
-| 22 | 16.80Qi | ×10.5 | overcap #2: extra ×3.06 | 18.58Qi |
-| 23 | 176Qi | ×10.5 | overcap #3: extra ×5.36 | 195Qi |
-| 24 | 1.85Sx | ×10.5 | overcap #4: extra ×9.38 | 2.05Sx |
-| 25 | 19.44Sx | ×10.5 | overcap #5: extra ×16.41 | 21.49Sx |
+| 21 | 1.83Qi | ×12 | overcap #1: extra ×2 | 2.01Qi |
+| 22 | 21.94Qi | ×12 | overcap #2: extra ×4 | 23.95Qi |
+| 23 | 263Qi | ×12 | overcap #3: extra ×8 | 287Qi |
+| 24 | 3.16Sx | ×12 | overcap #4: extra ×16 | 3.45Sx |
+| 25 | 37.91Sx | ×12 | overcap #5: extra ×32 | 41.35Sx |
 
 #### Spawn Rate Multiplier
-Normal levels cost **×5.5** the previous one. Levels 11-15 are overcap: each costs the previous × 5.5 × 1.75 = **×9.625**.
+Normal levels cost **×5.5** the previous one. Levels 11-15 are overcap: each costs the previous × 5.5 × 2 = **×11**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -172,14 +172,14 @@ Normal levels cost **×5.5** the previous one. Levels 11-15 are overcap: each co
 | 8 | 60.90M | ×5.5 | normal | 74.43M |
 | 9 | 335M | ×5.5 | normal | 409M |
 | 10 | 1.84B | ×5.5 | normal | 2.25B |
-| 11 | 17.73B | ×9.625 | overcap #1: extra ×1.75 | 19.98B |
-| 12 | 171B | ×9.625 | overcap #2: extra ×3.06 | 191B |
-| 13 | 1.64T | ×9.625 | overcap #3: extra ×5.36 | 1.83T |
-| 14 | 15.81T | ×9.625 | overcap #4: extra ×9.38 | 17.64T |
-| 15 | 152T | ×9.625 | overcap #5: extra ×16.41 | 170T |
+| 11 | 20.26B | ×11 | overcap #1: extra ×2 | 22.52B |
+| 12 | 223B | ×11 | overcap #2: extra ×4 | 245B |
+| 13 | 2.45T | ×11 | overcap #3: extra ×8 | 2.70T |
+| 14 | 26.97T | ×11 | overcap #4: extra ×16 | 29.67T |
+| 15 | 297T | ×11 | overcap #5: extra ×32 | 326T |
 
 #### Particle Collector
-Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each costs the previous × 2.2 × 1.75 = **×3.85**.
+Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each costs the previous × 2.2 × 2 = **×4.4**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -203,11 +203,11 @@ Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each co
 | 18 | 662M | ×2.2 | normal | 1.21B |
 | 19 | 1.46B | ×2.2 | normal | 2.67B |
 | 20 | 3.21B | ×2.2 | normal | 5.88B |
-| 21 | 12.35B | ×3.85 | overcap #1: extra ×1.75 | 18.22B |
-| 22 | 47.53B | ×3.85 | overcap #2: extra ×3.06 | 65.75B |
-| 23 | 183B | ×3.85 | overcap #3: extra ×5.36 | 249B |
-| 24 | 704B | ×3.85 | overcap #4: extra ×9.38 | 953B |
-| 25 | 2.71T | ×3.85 | overcap #5: extra ×16.41 | 3.67T |
+| 21 | 14.11B | ×4.4 | overcap #1: extra ×2 | 19.99B |
+| 22 | 62.08B | ×4.4 | overcap #2: extra ×4 | 82.06B |
+| 23 | 273B | ×4.4 | overcap #3: extra ×8 | 355B |
+| 24 | 1.20T | ×4.4 | overcap #4: extra ×16 | 1.56T |
+| 25 | 5.29T | ×4.4 | overcap #5: extra ×32 | 6.85T |
 
 ## Atoms upgrades
 
@@ -223,7 +223,7 @@ Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each co
 ### Atoms upgrade costs by level
 
 #### Atomic Boost
-Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
+Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 2 = **×6**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -237,24 +237,24 @@ Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each cost
 | 8 | 2.19K | ×3 | normal | 3.28K |
 | 9 | 6.56K | ×3 | normal | 9.84K |
 | 10 | 19.68K | ×3 | normal | 29.52K |
-| 11 | 103K | ×5.25 | overcap #1: extra ×1.75 | 133K |
-| 12 | 543K | ×5.25 | overcap #2: extra ×3.06 | 675K |
-| 13 | 2.85M | ×5.25 | overcap #3: extra ×5.36 | 3.52M |
-| 14 | 14.95M | ×5.25 | overcap #4: extra ×9.38 | 18.48M |
-| 15 | 78.50M | ×5.25 | overcap #5: extra ×16.41 | 96.98M |
-| 16 | 412M | ×5.25 | overcap #6: extra ×28.72 | 509M |
-| 17 | 2.16B | ×5.25 | overcap #7: extra ×50.27 | 2.67B |
-| 18 | 11.36B | ×5.25 | overcap #8: extra ×87.96 | 14.03B |
-| 19 | 59.64B | ×5.25 | overcap #9: extra ×153.94 | 73.67B |
-| 20 | 313B | ×5.25 | overcap #10: extra ×269.39 | 387B |
-| 21 | 1.64T | ×5.25 | overcap #11: extra ×471.43 | 2.03T |
-| 22 | 8.63T | ×5.25 | overcap #12: extra ×825.01 | 10.66T |
-| 23 | 45.31T | ×5.25 | overcap #13: extra ×1443.76 | 55.97T |
-| 24 | 238T | ×5.25 | overcap #14: extra ×2526.58 | 294T |
-| 25 | 1.25Qa | ×5.25 | overcap #15: extra ×4421.51 | 1.54Qa |
+| 11 | 118K | ×6 | overcap #1: extra ×2 | 148K |
+| 12 | 709K | ×6 | overcap #2: extra ×4 | 856K |
+| 13 | 4.25M | ×6 | overcap #3: extra ×8 | 5.11M |
+| 14 | 25.51M | ×6 | overcap #4: extra ×16 | 30.62M |
+| 15 | 153M | ×6 | overcap #5: extra ×32 | 184M |
+| 16 | 918M | ×6 | overcap #6: extra ×64 | 1.10B |
+| 17 | 5.51B | ×6 | overcap #7: extra ×128 | 6.61B |
+| 18 | 33.06B | ×6 | overcap #8: extra ×256 | 39.67B |
+| 19 | 198B | ×6 | overcap #9: extra ×512 | 238B |
+| 20 | 1.19T | ×6 | overcap #10: extra ×1024 | 1.43T |
+| 21 | 7.14T | ×6 | overcap #11: extra ×2048 | 8.57T |
+| 22 | 42.85T | ×6 | overcap #12: extra ×4096 | 51.41T |
+| 23 | 257T | ×6 | overcap #13: extra ×8192 | 308T |
+| 24 | 1.54Qa | ×6 | overcap #14: extra ×16384 | 1.85Qa |
+| 25 | 9.25Qa | ×6 | overcap #15: extra ×32768 | 11.11Qa |
 
 #### Atomic Yield
-Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
+Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 2 = **×6**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -268,24 +268,24 @@ Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each cost
 | 8 | 10.94K | ×3 | normal | 16.40K |
 | 9 | 32.80K | ×3 | normal | 49.20K |
 | 10 | 98.42K | ×3 | normal | 148K |
-| 11 | 517K | ×5.25 | overcap #1: extra ×1.75 | 664K |
-| 12 | 2.71M | ×5.25 | overcap #2: extra ×3.06 | 3.38M |
-| 13 | 14.24M | ×5.25 | overcap #3: extra ×5.36 | 17.62M |
-| 14 | 74.77M | ×5.25 | overcap #4: extra ×9.38 | 92.38M |
-| 15 | 393M | ×5.25 | overcap #5: extra ×16.41 | 485M |
-| 16 | 2.06B | ×5.25 | overcap #6: extra ×28.72 | 2.55B |
-| 17 | 10.82B | ×5.25 | overcap #7: extra ×50.27 | 13.36B |
-| 18 | 56.80B | ×5.25 | overcap #8: extra ×87.96 | 70.16B |
-| 19 | 298B | ×5.25 | overcap #9: extra ×153.94 | 368B |
-| 20 | 1.57T | ×5.25 | overcap #10: extra ×269.39 | 1.93T |
-| 21 | 8.22T | ×5.25 | overcap #11: extra ×471.43 | 10.15T |
-| 22 | 43.15T | ×5.25 | overcap #12: extra ×825.01 | 53.30T |
-| 23 | 227T | ×5.25 | overcap #13: extra ×1443.76 | 280T |
-| 24 | 1.19Qa | ×5.25 | overcap #14: extra ×2526.58 | 1.47Qa |
-| 25 | 6.24Qa | ×5.25 | overcap #15: extra ×4421.51 | 7.71Qa |
+| 11 | 590K | ×6 | overcap #1: extra ×2 | 738K |
+| 12 | 3.54M | ×6 | overcap #2: extra ×4 | 4.28M |
+| 13 | 21.26M | ×6 | overcap #3: extra ×8 | 25.54M |
+| 14 | 128M | ×6 | overcap #4: extra ×16 | 153M |
+| 15 | 765M | ×6 | overcap #5: extra ×32 | 918M |
+| 16 | 4.59B | ×6 | overcap #6: extra ×64 | 5.51B |
+| 17 | 27.55B | ×6 | overcap #7: extra ×128 | 33.06B |
+| 18 | 165B | ×6 | overcap #8: extra ×256 | 198B |
+| 19 | 992B | ×6 | overcap #9: extra ×512 | 1.19T |
+| 20 | 5.95T | ×6 | overcap #10: extra ×1024 | 7.14T |
+| 21 | 35.70T | ×6 | overcap #11: extra ×2048 | 42.85T |
+| 22 | 214T | ×6 | overcap #12: extra ×4096 | 257T |
+| 23 | 1.29Qa | ×6 | overcap #13: extra ×8192 | 1.54Qa |
+| 24 | 7.71Qa | ×6 | overcap #14: extra ×16384 | 9.25Qa |
+| 25 | 46.27Qa | ×6 | overcap #15: extra ×32768 | 55.53Qa |
 
 #### Atomic Spawn
-Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
+Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 2 = **×6**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -299,24 +299,24 @@ Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each cost
 | 8 | 4.37K | ×3 | normal | 6.56K |
 | 9 | 13.12K | ×3 | normal | 19.68K |
 | 10 | 39.37K | ×3 | normal | 59.05K |
-| 11 | 207K | ×5.25 | overcap #1: extra ×1.75 | 266K |
-| 12 | 1.09M | ×5.25 | overcap #2: extra ×3.06 | 1.35M |
-| 13 | 5.70M | ×5.25 | overcap #3: extra ×5.36 | 7.05M |
-| 14 | 29.91M | ×5.25 | overcap #4: extra ×9.38 | 36.95M |
-| 15 | 157M | ×5.25 | overcap #5: extra ×16.41 | 194M |
-| 16 | 824M | ×5.25 | overcap #6: extra ×28.72 | 1.02B |
-| 17 | 4.33B | ×5.25 | overcap #7: extra ×50.27 | 5.35B |
-| 18 | 22.72B | ×5.25 | overcap #8: extra ×87.96 | 28.07B |
-| 19 | 119B | ×5.25 | overcap #9: extra ×153.94 | 147B |
-| 20 | 626B | ×5.25 | overcap #10: extra ×269.39 | 774B |
-| 21 | 3.29T | ×5.25 | overcap #11: extra ×471.43 | 4.06T |
-| 22 | 17.26T | ×5.25 | overcap #12: extra ×825.01 | 21.32T |
-| 23 | 90.61T | ×5.25 | overcap #13: extra ×1443.76 | 112T |
-| 24 | 476T | ×5.25 | overcap #14: extra ×2526.58 | 588T |
-| 25 | 2.50Qa | ×5.25 | overcap #15: extra ×4421.51 | 3.09Qa |
+| 11 | 236K | ×6 | overcap #1: extra ×2 | 295K |
+| 12 | 1.42M | ×6 | overcap #2: extra ×4 | 1.71M |
+| 13 | 8.50M | ×6 | overcap #3: extra ×8 | 10.22M |
+| 14 | 51.02M | ×6 | overcap #4: extra ×16 | 61.23M |
+| 15 | 306M | ×6 | overcap #5: extra ×32 | 367M |
+| 16 | 1.84B | ×6 | overcap #6: extra ×64 | 2.20B |
+| 17 | 11.02B | ×6 | overcap #7: extra ×128 | 13.22B |
+| 18 | 66.12B | ×6 | overcap #8: extra ×256 | 79.34B |
+| 19 | 397B | ×6 | overcap #9: extra ×512 | 476B |
+| 20 | 2.38T | ×6 | overcap #10: extra ×1024 | 2.86T |
+| 21 | 14.28T | ×6 | overcap #11: extra ×2048 | 17.14T |
+| 22 | 85.69T | ×6 | overcap #12: extra ×4096 | 103T |
+| 23 | 514T | ×6 | overcap #13: extra ×8192 | 617T |
+| 24 | 3.08Qa | ×6 | overcap #14: extra ×16384 | 3.70Qa |
+| 25 | 18.51Qa | ×6 | overcap #15: extra ×32768 | 22.21Qa |
 
 #### Atomic Collection
-Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
+Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 2 = **×6**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -325,24 +325,24 @@ Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs
 | 3 | 45 | ×3 | normal | 65 |
 | 4 | 135 | ×3 | normal | 200 |
 | 5 | 405 | ×3 | normal | 605 |
-| 6 | 2.13K | ×5.25 | overcap #1: extra ×1.75 | 2.73K |
-| 7 | 11.16K | ×5.25 | overcap #2: extra ×3.06 | 13.89K |
-| 8 | 58.60K | ×5.25 | overcap #3: extra ×5.36 | 72.50K |
-| 9 | 308K | ×5.25 | overcap #4: extra ×9.38 | 380K |
-| 10 | 1.62M | ×5.25 | overcap #5: extra ×16.41 | 2.00M |
-| 11 | 8.48M | ×5.25 | overcap #6: extra ×28.72 | 10.48M |
-| 12 | 44.52M | ×5.25 | overcap #7: extra ×50.27 | 55.00M |
-| 13 | 234M | ×5.25 | overcap #8: extra ×87.96 | 289M |
-| 14 | 1.23B | ×5.25 | overcap #9: extra ×153.94 | 1.52B |
-| 15 | 6.44B | ×5.25 | overcap #10: extra ×269.39 | 7.96B |
-| 16 | 33.82B | ×5.25 | overcap #11: extra ×471.43 | 41.78B |
-| 17 | 178B | ×5.25 | overcap #12: extra ×825.01 | 219B |
-| 18 | 932B | ×5.25 | overcap #13: extra ×1443.76 | 1.15T |
-| 19 | 4.89T | ×5.25 | overcap #14: extra ×2526.58 | 6.05T |
-| 20 | 25.69T | ×5.25 | overcap #15: extra ×4421.51 | 31.74T |
+| 6 | 2.43K | ×6 | overcap #1: extra ×2 | 3.04K |
+| 7 | 14.58K | ×6 | overcap #2: extra ×4 | 17.61K |
+| 8 | 87.48K | ×6 | overcap #3: extra ×8 | 105K |
+| 9 | 525K | ×6 | overcap #4: extra ×16 | 630K |
+| 10 | 3.15M | ×6 | overcap #5: extra ×32 | 3.78M |
+| 11 | 18.90M | ×6 | overcap #6: extra ×64 | 22.67M |
+| 12 | 113M | ×6 | overcap #7: extra ×128 | 136M |
+| 13 | 680M | ×6 | overcap #8: extra ×256 | 816M |
+| 14 | 4.08B | ×6 | overcap #9: extra ×512 | 4.90B |
+| 15 | 24.49B | ×6 | overcap #10: extra ×1024 | 29.39B |
+| 16 | 147B | ×6 | overcap #11: extra ×2048 | 176B |
+| 17 | 882B | ×6 | overcap #12: extra ×4096 | 1.06T |
+| 18 | 5.29T | ×6 | overcap #13: extra ×8192 | 6.35T |
+| 19 | 31.74T | ×6 | overcap #14: extra ×16384 | 38.08T |
+| 20 | 190T | ×6 | overcap #15: extra ×32768 | 229T |
 
 #### Atomic Collection Speed
-Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
+Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 2 = **×6**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -351,21 +351,21 @@ Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs
 | 3 | 900 | ×3 | normal | 1.30K |
 | 4 | 2.70K | ×3 | normal | 4.00K |
 | 5 | 8.10K | ×3 | normal | 12.10K |
-| 6 | 42.52K | ×5.25 | overcap #1: extra ×1.75 | 54.63K |
-| 7 | 223K | ×5.25 | overcap #2: extra ×3.06 | 278K |
-| 8 | 1.17M | ×5.25 | overcap #3: extra ×5.36 | 1.45M |
-| 9 | 6.15M | ×5.25 | overcap #4: extra ×9.38 | 7.60M |
-| 10 | 32.31M | ×5.25 | overcap #5: extra ×16.41 | 39.91M |
-| 11 | 170M | ×5.25 | overcap #6: extra ×28.72 | 210M |
-| 12 | 890M | ×5.25 | overcap #7: extra ×50.27 | 1.10B |
-| 13 | 4.67B | ×5.25 | overcap #8: extra ×87.96 | 5.77B |
-| 14 | 24.54B | ×5.25 | overcap #9: extra ×153.94 | 30.32B |
-| 15 | 129B | ×5.25 | overcap #10: extra ×269.39 | 159B |
-| 16 | 676B | ×5.25 | overcap #11: extra ×471.43 | 836B |
-| 17 | 3.55T | ×5.25 | overcap #12: extra ×825.01 | 4.39T |
-| 18 | 18.64T | ×5.25 | overcap #13: extra ×1443.76 | 23.03T |
-| 19 | 97.88T | ×5.25 | overcap #14: extra ×2526.58 | 121T |
-| 20 | 514T | ×5.25 | overcap #15: extra ×4421.51 | 635T |
+| 6 | 48.60K | ×6 | overcap #1: extra ×2 | 60.70K |
+| 7 | 292K | ×6 | overcap #2: extra ×4 | 352K |
+| 8 | 1.75M | ×6 | overcap #3: extra ×8 | 2.10M |
+| 9 | 10.50M | ×6 | overcap #4: extra ×16 | 12.60M |
+| 10 | 62.99M | ×6 | overcap #5: extra ×32 | 75.59M |
+| 11 | 378M | ×6 | overcap #6: extra ×64 | 453M |
+| 12 | 2.27B | ×6 | overcap #7: extra ×128 | 2.72B |
+| 13 | 13.60B | ×6 | overcap #8: extra ×256 | 16.33B |
+| 14 | 81.63B | ×6 | overcap #9: extra ×512 | 97.96B |
+| 15 | 490B | ×6 | overcap #10: extra ×1024 | 588B |
+| 16 | 2.94T | ×6 | overcap #11: extra ×2048 | 3.53T |
+| 17 | 17.63T | ×6 | overcap #12: extra ×4096 | 21.16T |
+| 18 | 106T | ×6 | overcap #13: extra ×8192 | 127T |
+| 19 | 635T | ×6 | overcap #14: extra ×16384 | 762T |
+| 20 | 3.81Qa | ×6 | overcap #15: extra ×32768 | 4.57Qa |
 
 ## Molecules upgrades
 
