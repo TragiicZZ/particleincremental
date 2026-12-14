@@ -1,6 +1,13 @@
 {
-  "version": "1.0.34",
+  "version": "1.0.35",
   "notes": [
+    {
+      "version": "1.0.35",
+      "date": "December 14, 2026",
+      "changes": [
+        "Matter's cap is 10% a minute for now (10,000 molecules fed). If you had fed more than 10,000, the extra molecules are given back."
+      ]
+    },
     {
       "version": "1.0.34",
       "date": "December 14, 2026",

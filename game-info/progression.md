@@ -1,6 +1,6 @@
 # Progression and formulas
 
-Generated from the game code (version 1.0.34).
+Generated from the game code (version 1.0.35).
 
 ## Particles
 - Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).
@@ -31,7 +31,7 @@ Generated from the game code (version 1.0.34).
 
 ## Matter (molecule upgrade: Unlock Matter, 1,000 molecules)
 - Feed molecules into the core; they are used up.
-- Matter per minute = 1% for every 1,000 molecules fed, up to 50% a minute (50,000 fed).
+- Matter per minute = 1% for every 1,000 molecules fed, up to 10% a minute (10,000 fed).
 - What you fed is kept through molecule resets, and Matter keeps forming while minimized.
 
 ## Particle Accelerator (leveling)

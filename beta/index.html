@@ -468,7 +468,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
           <div class="feedrow"><button class="btn maty" data-feed=".1">Feed 10%</button><button class="btn maty" data-feed=".5">Feed 50%</button><button class="btn maty" data-feed="1">Feed All</button></div>
           <small id="matHave"></small></div>
         <ul class="mlist matlist">
-          <li class="gain">Every 1,000 molecules fed adds 1% of a Matter per minute, up to 50% a minute</li>
+          <li class="gain">Every 1,000 molecules fed adds 1% of a Matter per minute, up to 10% a minute</li>
           <li class="lose">Fed molecules are used up</li>
           <li class="gain">What you fed is kept through molecule resets</li>
           <li class="gain">Keeps forming while the game is minimized</li>
@@ -687,14 +687,14 @@ const MOL_AT=1e7; // 1,000,000 atoms (in tenths): atom gain stops here and Molec
 const atomGainT=()=>count>=ATOM_AT?Math.min(atomCap(),Math.floor((count/ATOM_AT)**ATOM_POW*10*atomMult()+1e-9)):0; // in tenths
 /* ---------- Matter (time-gated layer) ----------
    Molecules fed into it are used up and make it form Matter on its own: 1% of a Matter per minute
-   for every 1,000 molecules fed, up to 50% a minute (50,000 fed) for now. */
+   for every 1,000 molecules fed, up to 10% a minute (10,000 fed) for now. */
 let matter=0,matSeen=false,matFed=0; // matFed: molecules fed in total (kept through molecule resets)
-const MAT_BASE=1000,MAT_RATE=.01,MAT_CAP=.5,MAT_FULL=MAT_BASE*MAT_CAP/MAT_RATE; // 50,000 fed reaches the cap
+const MAT_BASE=1000,MAT_RATE=.01,MAT_CAP=.1,MAT_FULL=MAT_BASE*MAT_CAP/MAT_RATE; // 10,000 fed reaches the cap
 const matOn=()=>!!lv.m_matter;
 const matRate=()=>Math.min(MAT_CAP,matFed/MAT_BASE*MAT_RATE); // Matter per minute
 function feedMatter(frac){
   const roomT=Math.max(0,Math.ceil((MAT_FULL-matFed)*10)),amtT=Math.min(Math.floor(molT*frac),roomT);
-  if(amtT<=0){toast(roomT<=0?'The Matter core is full for now (50% a minute).':'You have no molecules to feed.');return}
+  if(amtT<=0){toast(roomT<=0?`The Matter core is full for now (${MAT_CAP*100}% a minute).`:'You have no molecules to feed.');return}
   molT-=amtT;matFed+=amtT/10;dirty=true;save(true);
   toast(`Fed ${fa(amtT)} molecules: Matter now forms at ${+(matRate()*100).toFixed(2)}% a minute`);
   uiDirty=true;updateAtoms();renderShop();
@@ -742,7 +742,7 @@ const UP=[
   {id:'m_energy',cur:'m',name:'Energy Catalyst',desc:'Multiplies the Energy you gain in the Particle Accelerator: ×3 at level 1, ×6 at level 2. Level 2 unlocks with Milestone 3. Stacks with Energy Surge.',base:100,mult:10,max:2,reqMs:1,eff:l=>`×${[1,3,6][l]} Energy`},
   {id:'m_passive',cur:'m',name:'Passive Atoms',desc:'Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level.',base:500,mult:2.5,max:10,eff:l=>`${l}% per second`},
   {id:'m_autoA',cur:'m',name:'Auto-Buy Atom Upgrades',desc:'Automatically buys atom upgrades, cheapest first.',base:1000,mult:1,max:1,tog:'a',eff:l=>l?'Owned':'Off'},
-  {id:'m_matter',cur:'m',name:'Unlock Matter',desc:'Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 50% a minute.',base:1000,mult:1,max:1,eff:l=>l?'Unlocked':'Locked'},
+  {id:'m_matter',cur:'m',name:'Unlock Matter',desc:'Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 10% a minute.',base:1000,mult:1,max:1,eff:l=>l?'Unlocked':'Locked'},
   {id:'a_xp',cur:'a',name:'Energy Surge',desc:'Each level adds +0.5× to the Energy you gain in the Particle Accelerator (not compounding).',base:15e9,mult:3,max:10,reqMs:1,eff:l=>xf(1+.5*l)},
   {id:'a_keep',cur:'a',name:'Keep Collector',desc:'Every reset starts you with a level 1 Particle Collector.',base:10,mult:1,max:1,eff:l=>l?'Starts at level 1':'Starts at level 0'},
 ];
@@ -925,7 +925,7 @@ function refreshTitle(){
 function startGame(i,fresh){
   slot=i;
   if(fresh||!saves[i])saves[i]={count:0,played:0,lv:{gain:0,more:0,gmult:0,smult:0,auto:0},created:Date.now(),saved:Date.now()};
-  count=saves[i].count||0;played=saves[i].played||0;lv=Object.fromEntries(UP.map(u=>[u.id,Math.max(0,Math.floor(+(saves[i].lv||{})[u.id]||0))]));atomsT=Math.max(0,Math.floor(+saves[i].atomsT||0));{const old=Math.floor(+(saves[i].lv||{}).a_life||0);if(old>0){atomsT+=(2**old-1)*10;delete saves[i].lv.a_life}}resets=Math.max(0,Math.floor(+saves[i].resets||0));tab='p';molUnlocked=!!saves[i].molUnlocked;molT=Math.max(0,Math.floor(+saves[i].molT||(+saves[i].molecules||0)*10||0));molTotT=Math.max(molT,Math.floor(+saves[i].molTotT||0));mtab='r';autoOn={p:true,a:true,c:true,...(saves[i].autoOn||{})};autoCfg={...(saves[i].autoCfg||{})};atomAcc=0;msBought={...(saves[i].msBought||{})};view=saves[i].view==='m'||saves[i].view==='x'||saves[i].view==='t'?saves[i].view:'p';matter=Math.max(0,+saves[i].matter||0);matSeen=!!saves[i].matSeen;matFed=Math.max(0,+saves[i].matFed||0);
+  count=saves[i].count||0;played=saves[i].played||0;lv=Object.fromEntries(UP.map(u=>[u.id,Math.max(0,Math.floor(+(saves[i].lv||{})[u.id]||0))]));atomsT=Math.max(0,Math.floor(+saves[i].atomsT||0));{const old=Math.floor(+(saves[i].lv||{}).a_life||0);if(old>0){atomsT+=(2**old-1)*10;delete saves[i].lv.a_life}}resets=Math.max(0,Math.floor(+saves[i].resets||0));tab='p';molUnlocked=!!saves[i].molUnlocked;molT=Math.max(0,Math.floor(+saves[i].molT||(+saves[i].molecules||0)*10||0));molTotT=Math.max(molT,Math.floor(+saves[i].molTotT||0));mtab='r';autoOn={p:true,a:true,c:true,...(saves[i].autoOn||{})};autoCfg={...(saves[i].autoCfg||{})};atomAcc=0;msBought={...(saves[i].msBought||{})};view=saves[i].view==='m'||saves[i].view==='x'||saves[i].view==='t'?saves[i].view:'p';matter=Math.max(0,+saves[i].matter||0);matSeen=!!saves[i].matSeen;matFed=Math.max(0,+saves[i].matFed||0);if(matFed>MAT_FULL){molT+=Math.round((matFed-MAT_FULL)*10);matFed=MAT_FULL} // fed past the cap: refunded
   {const A=saves[i].acc||{};acc=A.v>=3?{lvl:Math.max(0,Math.floor(+A.lvl||0)),energy:Math.max(0,+A.energy||0),found:{},v:3}:{lvl:0,energy:0,found:{},v:3};combo=0}
   // levels above a lowered cap are brought down to the cap, and what they cost is refunded
   for(const u of UP){if(lv[u.id]>capOf(u)){let r=0;for(let l=capOf(u);l<lv[u.id];l++)r+=costAt(u,l);if(isA(u))atomsT+=r*10;else count+=r;lv[u.id]=capOf(u)}}writeSaves();renderShop();
@@ -1808,7 +1808,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.34';
+const GAME_VERSION='1.0.35';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
