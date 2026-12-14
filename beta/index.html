@@ -173,7 +173,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
 #shop .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 10px 18px}
 #shop h2{margin:0;font-size:20px;font-weight:600}
 #shop .shead p{margin:0;font-size:13px;color:var(--dim)}
-#upList{display:flex;flex-direction:column;gap:10px;padding:4px 14px 14px;overflow-y:auto}
+#upList{display:flex;flex-direction:column;gap:10px;padding:4px 14px 14px;overflow-y:auto;overflow-anchor:none}
 #shopToggle svg{transition:transform .2s}
 .up{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.03)}
 .up .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -690,7 +690,11 @@ function renderShop(){
     <div class="eff"><b>${u.eff(lv[u.id])}</b>${lv[u.id]<capOf(u)?`<span aria-hidden="true">→</span><b class="to">${u.eff(lv[u.id]+1)}</b>`:''}</div>
     ${u.tog&&lv[u.id]?`<button class="btn tog${autoOn[u.tog]?' on':''}" data-tog="${u.tog}" aria-pressed="${autoOn[u.tog]}"><span class="sw"></span>${u.tog==='c'?(autoOn.c?'Auto-Collide On':'Auto-Collide Off'):autoOn[u.tog]?'Auto-Buy On':'Auto-Buy Off'}</button>`:`<div class="brow"><button class="btn buy" data-up="${u.id}"><div class="fill"></div><span></span></button><button class="btn bmax" data-max="${u.id}" aria-label="Buy max ${u.name}"></button></div>`}
   </div>`;
-  $('upList').innerHTML=UP.filter(u=>curOf(u)===tab).map(card).join('');
+  // rebuilding the list must not move it: keep the scroll position and the focused button
+  {const L=$('upList'),st=L.scrollTop,f=document.activeElement,fk=f&&L.contains(f)?(f.dataset.up?'[data-up="'+f.dataset.up+'"]':f.dataset.max?'[data-max="'+f.dataset.max+'"]':null):null;
+  L.innerHTML=UP.filter(u=>curOf(u)===tab).map(card).join('');
+  if(L._tab===tab)L.scrollTop=st;L._tab=tab;
+  if(fk)L.querySelector(fk)?.focus({preventScroll:true})}
   $('molUpList').innerHTML=UP.filter(isM).map(card).join('');
   refreshShop();
 }
@@ -801,7 +805,7 @@ function buyMax(id){
   if(!n)return;
   dirty=true;$('count').textContent=fmtC(count);renderShop();
   toast(`Bought ${n} ${n===1?'level':'levels'} of ${u.name}`);
-  document.querySelector(`[data-up="${id}"]`)?.focus();
+  document.querySelector(`[data-up="${id}"]`)?.focus({preventScroll:true});
 }
 function buy(id){
   const u=UP.find(x=>x.id===id);if(!u||lv[id]>=capOf(u))return;
@@ -809,7 +813,7 @@ function buy(id){
   pay(u,c);
   lv[id]++;dirty=true;
   $('count').textContent=fmtC(count);renderShop();
-  document.querySelector(`[data-up="${id}"]`)?.focus();
+  document.querySelector(`[data-up="${id}"]`)?.focus({preventScroll:true});
 }
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
 const fmtG=n=>n<1000&&n%1?n.toFixed(1):fmtC(n);
@@ -1611,7 +1615,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.24';
+const GAME_VERSION='1.0.25';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

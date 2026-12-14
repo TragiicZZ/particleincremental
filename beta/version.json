@@ -1,6 +1,13 @@
 {
-  "version": "1.0.24",
+  "version": "1.0.25",
   "notes": [
+    {
+      "version": "1.0.25",
+      "date": "December 14, 2026",
+      "changes": [
+        "The upgrade list should no longer jump or scroll on its own while auto-buyers are buying. It keeps your scroll position when it updates, and buying no longer scrolls the list."
+      ]
+    },
     {
       "version": "1.0.24",
       "date": "December 14, 2026",
