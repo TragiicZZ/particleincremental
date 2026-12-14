@@ -1,9 +1,10 @@
 # Builds the Windows app on GitHub's Windows machines and publishes it to Releases.
-# Runs when a tag like app-v1.0.0 is pushed, or by hand from the Actions tab.
+# Runs when the app's files change on main, or by hand from the Actions tab (Run workflow).
 name: Build Windows app
 on:
   push:
-    tags: ['app-v*']
+    branches: [main]
+    paths: ['app/**', '.github/workflows/build-app.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -35,7 +36,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('app-build-{0}', github.run_number) }}
+          tag_name: app-build-${{ github.run_number }}
           name: Particle Incremental for Windows
           make_latest: true
           files: |
