@@ -1,6 +1,6 @@
 # Progression and formulas
 
-Generated from the game code (version 1.0.17).
+Generated from the game code (version 1.0.18).
 
 ## Particles
 - Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).

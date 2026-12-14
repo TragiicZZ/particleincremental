@@ -1,6 +1,6 @@
 {
-  "version": "1.0.17",
+  "version": "1.0.18",
   "notes": [
-    "Fixed Atomic Collection not showing: each collector grab takes all its particles at once again, so with 2 per grab you see two beams fire together (this broke in 1.0.11). Collection speed is unchanged."
+    "The screen no longer flashes when the collector grabs a golden particle. It still flashes when you tap one yourself."
   ]
 }
