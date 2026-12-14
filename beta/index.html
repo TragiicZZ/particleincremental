@@ -659,7 +659,7 @@ const have=u=>isA(u)?atomsT/10:isM(u)?molT/10:u.cur==='q'?acc.quarks:count;
 function pay(u,c){if(isA(u))atomsT-=c*10;else if(isM(u))molT-=c*10;else if(u.cur==='q')acc.quarks-=c;else count-=c}
 const costLabel=(u,c)=>u.cur==='q'?`${fmtC(c)} ${c===1?'Quark':'Quarks'}`:isA(u)?`${fmtC(c)} ${c===1?'Atom':'Atoms'}`:isM(u)?`${fmtC(c)} ${c===1?'Molecule':'Molecules'}`:fmtC(c);
 const locked=u=>u.reqGem?!acc.found[u.reqGem]:u.req&&lv[u.req.id]<u.req.lv;
-// Levels past an upgrade's original cap (unlocked by milestones) cost an extra x1.75 for each level over
+// Levels past an upgrade's original cap (unlocked by milestones) cost an extra x2 for each level over
 const OVERCAP=2;
 const costAt=(u,l)=>Math.floor(u.base*u.mult**l*(u.max!==Infinity&&l>=u.max?OVERCAP**(l-u.max+1):1));
 const cost=u=>costAt(u,lv[u.id]);
