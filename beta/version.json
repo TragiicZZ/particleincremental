@@ -1,6 +1,14 @@
 {
-  "version": "1.0.28",
+  "version": "1.0.29",
   "notes": [
+    {
+      "version": "1.0.29",
+      "date": "December 14, 2026",
+      "changes": [
+        "Milestone 2 now raises Atomic Collection and Atomic Collection Speed to a max of 15 (was 20). Other atom upgrades still get +10.",
+        "If you already had more than 15 levels in either, they are trimmed to 15."
+      ]
+    },
     {
       "version": "1.0.28",
       "date": "December 14, 2026",

@@ -592,7 +592,7 @@ const AUTO=0.5; // collector speed per level, particles per second
    and +5 max level on every upgrade that has a cap (one-time upgrades excluded). */
 const MS=[
   {need:1,name:'First Molecule',rewards:['×2 particle gain','×1.5 particle spawn rate','×1.5 atom gain','×1.25 collector speed','+5 max level on every capped upgrade']},
-  {need:20,name:'Molecular Momentum',rewards:['×5 particle gain','+10 max level on every capped atom upgrade','Start every run with Atomic Collection level 1','Free Keep Collector, kept through molecule resets','Removes the 5B atom reset cap','Unlocks the Particle Accelerator']},
+  {need:20,name:'Molecular Momentum',rewards:['×5 particle gain','+10 max level on capped atom upgrades (+5 for Atomic Collection and Atomic Collection Speed)','Start every run with Atomic Collection level 1','Free Keep Collector, kept through molecule resets','Removes the 5B atom reset cap','Unlocks the Particle Accelerator']},
 ];
 // Milestone 1 unlocks with your first molecule; later milestones unlock once your molecules earned in total
 // reach their goal. Nothing is spent, and molecules spent on upgrades still count toward the total.
@@ -608,7 +608,8 @@ function buyMilestone(i){
   toast(`Milestone ${i+1} unlocked: ${m.name}!`);
   setView(view);renderShop();
 }
-const capOf=u=>u.max===Infinity||u.max===1||u.cur==='m'||u.cur==='q'?u.max:u.max+(ms(0)?5:0)+(ms(1)&&u.cur==='a'?10:0);
+const MS2_SMALL=['a_collect','a_cspeed']; // these only get +5 from Milestone 2 (max 15), not +10
+const capOf=u=>u.max===Infinity||u.max===1||u.cur==='m'||u.cur==='q'?u.max:u.max+(ms(0)?5:0)+(ms(1)&&u.cur==='a'?(MS2_SMALL.includes(u.id)?5:10):0);
 const cSpeed=()=>1.5**(lv.a_cspeed||0)*(ms(0)?1.25:1); // Atomic Collection Speed
 const GMULT=2,SMULT=1.25;
 const gainMult=(l=lv.gmult)=>GMULT**l, spawnMult=(l=lv.smult)=>SMULT**l;
@@ -1125,6 +1126,7 @@ function autoBuy(cur){ // keeps buying affordable upgrades: highest priority fir
 }
 function automation(real){
   checkMilestones();
+  for(const id of MS2_SMALL){const u=UP.find(x=>x.id===id),c=capOf(u);if(lv[id]>c){lv[id]=c;dirty=true;renderShop()}} // levels above the new max are trimmed
   if(ms(1)&&!(lv.a_collect>=1)){lv.a_collect=1;dirty=true;renderShop()} // Milestone 2 perk
   if(ms(1)&&!lv.a_keep){lv.a_keep=1;if(!(lv.auto>=1))lv.auto=1;dirty=true;renderShop()} // Milestone 2: free Keep Collector
   if(lv.m_passive){ // passive atoms: a share of the current atom reset, every second
@@ -1621,7 +1623,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.28';
+const GAME_VERSION='1.0.29';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

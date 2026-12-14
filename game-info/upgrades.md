@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.28). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.29). Do not edit by hand; it updates itself.
 
 ## How costs work
 
@@ -216,8 +216,8 @@ Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each co
 | **Atomic Boost** | Doubles all particle gain. Kept through resets. | 1 atom | ×3 | 10 (25 with milestones) | From the start |
 | **Atomic Yield** | Multiplies atoms gained from resets by ×1.5. | 5 atoms | ×3 | 10 (25 with milestones) | From the start |
 | **Atomic Spawn** | Multiplies particle spawn rate by ×1.25. Kept through resets. | 2 atoms | ×3 | 10 (25 with milestones) | From the start |
-| **Atomic Collection** | Your Particle Collector picks up 1 more particle each time it collects. | 5 atoms | ×3 | 5 (20 with milestones) | From the start |
-| **Atomic Collection Speed** | Your Particle Collector collects ×1.5 faster. | 100 atoms | ×3 | 5 (20 with milestones) | From the start |
+| **Atomic Collection** | Your Particle Collector picks up 1 more particle each time it collects. | 5 atoms | ×3 | 5 (15 with milestones) | From the start |
+| **Atomic Collection Speed** | Your Particle Collector collects ×1.5 faster. | 100 atoms | ×3 | 5 (15 with milestones) | From the start |
 | **Energy Surge** | Each level adds +0.5× to the Energy you gain in the Particle Accelerator (not compounding). | 15.00B atoms | ×3 | 10 (25 with milestones) | Milestone 2 |
 | **Keep Collector** | Every reset starts you with a level 1 Particle Collector. | 10 atoms | ×1 | 1 | From the start |
 
@@ -317,7 +317,7 @@ Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each cost
 | 25 | 18.51Qa | ×6 | overcap #15: extra ×32768 | 22.21Qa |
 
 #### Atomic Collection
-Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 2 = **×6**.
+Normal levels cost **×3** the previous one. Levels 6-15 are overcap: each costs the previous × 3 × 2 = **×6**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -336,14 +336,9 @@ Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs
 | 13 | 680M | ×6 | overcap #8: extra ×256 | 816M |
 | 14 | 4.08B | ×6 | overcap #9: extra ×512 | 4.90B |
 | 15 | 24.49B | ×6 | overcap #10: extra ×1024 | 29.39B |
-| 16 | 147B | ×6 | overcap #11: extra ×2048 | 176B |
-| 17 | 882B | ×6 | overcap #12: extra ×4096 | 1.06T |
-| 18 | 5.29T | ×6 | overcap #13: extra ×8192 | 6.35T |
-| 19 | 31.74T | ×6 | overcap #14: extra ×16384 | 38.08T |
-| 20 | 190T | ×6 | overcap #15: extra ×32768 | 229T |
 
 #### Atomic Collection Speed
-Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 2 = **×6**.
+Normal levels cost **×3** the previous one. Levels 6-15 are overcap: each costs the previous × 3 × 2 = **×6**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -362,11 +357,6 @@ Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs
 | 13 | 13.60B | ×6 | overcap #8: extra ×256 | 16.33B |
 | 14 | 81.63B | ×6 | overcap #9: extra ×512 | 97.96B |
 | 15 | 490B | ×6 | overcap #10: extra ×1024 | 588B |
-| 16 | 2.94T | ×6 | overcap #11: extra ×2048 | 3.53T |
-| 17 | 17.63T | ×6 | overcap #12: extra ×4096 | 21.16T |
-| 18 | 106T | ×6 | overcap #13: extra ×8192 | 127T |
-| 19 | 635T | ×6 | overcap #14: extra ×16384 | 762T |
-| 20 | 3.81Qa | ×6 | overcap #15: extra ×32768 | 4.57Qa |
 
 #### Energy Surge
 Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 2 = **×6**.

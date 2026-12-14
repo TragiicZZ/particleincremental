@@ -20,7 +20,7 @@ const LIFE = (js.match(/const life=\(\)=>(\d+)/) || [])[1];
 
 const CUR = { p: 'Particles', a: 'Atoms', m: 'Molecules' };
 const curOf = u => u.cur || 'p';
-const extra = u => u.max === Infinity || u.max === 1 || u.cur === 'm' || u.cur === 'q' ? 0 : 5 + (u.cur === 'a' ? 10 : 0);
+const extra = u => u.max === Infinity || u.max === 1 || u.cur === 'm' || u.cur === 'q' ? 0 : 5 + (u.cur === 'a' ? (['a_collect', 'a_cspeed'].includes(u.id) ? 5 : 10) : 0);
 const costAt = (u, l) => Math.floor(u.base * u.mult ** l * (u.max !== Infinity && l >= u.max ? C.OVERCAP ** (l - u.max + 1) : 1));
 const S = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 const short = n => { if (!isFinite(n)) return '∞'; if (n < 1000) return String(+n.toFixed(2)); const e = Math.floor(Math.log10(n) / 3); if (e >= S.length) return n.toExponential(2); const v = n / 1000 ** e; return (v >= 100 ? v.toFixed(0) : v.toFixed(2)) + S[e]; };
