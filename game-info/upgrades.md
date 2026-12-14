@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.6). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.7). Do not edit by hand; it updates itself.
 
 ## How costs work
 

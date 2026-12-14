@@ -1,6 +1,14 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "notes": [
+    {
+      "version": "1.0.7",
+      "date": "December 14, 2026",
+      "changes": [
+        "The particle counter and the atom reset button are now visually centered: the number and the button text sit exactly in the middle.",
+        "The tap hint no longer overlaps the counter."
+      ]
+    },
     {
       "version": "1.0.6",
       "date": "December 14, 2026",
