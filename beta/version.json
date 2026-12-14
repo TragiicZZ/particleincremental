@@ -1,6 +1,13 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "notes": [
+    {
+      "version": "1.0.8",
+      "date": "December 14, 2026",
+      "changes": [
+        "The atom reset button now lines up with the exact center of the particle counter."
+      ]
+    },
     {
       "version": "1.0.7",
       "date": "December 14, 2026",
