@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.23). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.24). Do not edit by hand; it updates itself.
 
 ## How costs work
 
@@ -218,6 +218,7 @@ Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each co
 | **Atomic Spawn** | Multiplies particle spawn rate by ×1.25. Kept through resets. | 2 atoms | ×3 | 10 (25 with milestones) | From the start |
 | **Atomic Collection** | Your Particle Collector picks up 1 more particle each time it collects. | 5 atoms | ×3 | 5 (20 with milestones) | From the start |
 | **Atomic Collection Speed** | Your Particle Collector collects ×1.5 faster. | 100 atoms | ×3 | 5 (20 with milestones) | From the start |
+| **Energy Surge** | Each level adds +0.5× to the Energy you gain in the Particle Accelerator (not compounding). | 15.00B atoms | ×3 | 10 (25 with milestones) | Milestone 2 |
 | **Keep Collector** | Every reset starts you with a level 1 Particle Collector. | 10 atoms | ×1 | 1 | From the start |
 
 ### Atoms upgrade costs by level
@@ -366,6 +367,37 @@ Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs
 | 18 | 106T | ×6 | overcap #13: extra ×8192 | 127T |
 | 19 | 635T | ×6 | overcap #14: extra ×16384 | 762T |
 | 20 | 3.81Qa | ×6 | overcap #15: extra ×32768 | 4.57Qa |
+
+#### Energy Surge
+Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 2 = **×6**.
+
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 15.00B | first level | normal | 15.00B |
+| 2 | 45.00B | ×3 | normal | 60.00B |
+| 3 | 135B | ×3 | normal | 195B |
+| 4 | 405B | ×3 | normal | 600B |
+| 5 | 1.22T | ×3 | normal | 1.81T |
+| 6 | 3.65T | ×3 | normal | 5.46T |
+| 7 | 10.94T | ×3 | normal | 16.39T |
+| 8 | 32.80T | ×3 | normal | 49.20T |
+| 9 | 98.42T | ×3 | normal | 148T |
+| 10 | 295T | ×3 | normal | 443T |
+| 11 | 1.77Qa | ×6 | overcap #1: extra ×2 | 2.21Qa |
+| 12 | 10.63Qa | ×6 | overcap #2: extra ×4 | 12.84Qa |
+| 13 | 63.77Qa | ×6 | overcap #3: extra ×8 | 76.62Qa |
+| 14 | 383Qa | ×6 | overcap #4: extra ×16 | 459Qa |
+| 15 | 2.30Qi | ×6 | overcap #5: extra ×32 | 2.76Qi |
+| 16 | 13.77Qi | ×6 | overcap #6: extra ×64 | 16.53Qi |
+| 17 | 82.65Qi | ×6 | overcap #7: extra ×128 | 99.18Qi |
+| 18 | 496Qi | ×6 | overcap #8: extra ×256 | 595Qi |
+| 19 | 2.98Sx | ×6 | overcap #9: extra ×512 | 3.57Sx |
+| 20 | 17.85Sx | ×6 | overcap #10: extra ×1024 | 21.42Sx |
+| 21 | 107Sx | ×6 | overcap #11: extra ×2048 | 129Sx |
+| 22 | 643Sx | ×6 | overcap #12: extra ×4096 | 771Sx |
+| 23 | 3.86Sp | ×6 | overcap #13: extra ×8192 | 4.63Sp |
+| 24 | 23.14Sp | ×6 | overcap #14: extra ×16384 | 27.76Sp |
+| 25 | 139Sp | ×6 | overcap #15: extra ×32768 | 167Sp |
 
 ## Molecules upgrades
 

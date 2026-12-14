@@ -1,6 +1,14 @@
 {
-  "version": "1.0.23",
+  "version": "1.0.24",
   "notes": [
+    {
+      "version": "1.0.24",
+      "date": "December 14, 2026",
+      "changes": [
+        "New atom upgrade: Energy Surge. Unlocks with the Particle Accelerator (Milestone 2). Each level adds +0.5× to the Energy you gain from collisions (×1.5, ×2, ×2.5…, not compounding). The first level costs 15B atoms.",
+        "The Accelerator panel now shows your Perfect and Good hit Energy with Energy Surge included."
+      ]
+    },
     {
       "version": "1.0.23",
       "date": "December 14, 2026",

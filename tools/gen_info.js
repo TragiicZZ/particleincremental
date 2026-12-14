@@ -25,7 +25,7 @@ const costAt = (u, l) => Math.floor(u.base * u.mult ** l * (u.max !== Infinity &
 const S = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 const short = n => { if (!isFinite(n)) return '∞'; if (n < 1000) return String(+n.toFixed(2)); const e = Math.floor(Math.log10(n) / 3); if (e >= S.length) return n.toExponential(2); const v = n / 1000 ** e; return (v >= 100 ? v.toFixed(0) : v.toFixed(2)) + S[e]; };
 const cell = t => String(t).replace(/\|/g, '/');
-const req = u => u.req ? `${UP.find(x => x.id === u.req.id).name} level ${u.req.lv}` : u.reqGem ? `Discover ${u.reqGem}` : 'From the start';
+const req = u => u.reqMs ? `Milestone ${u.reqMs + 1}` : u.req ? `${UP.find(x => x.id === u.req.id).name} level ${u.req.lv}` : u.reqGem ? `Discover ${u.reqGem}` : 'From the start';
 const maxTxt = u => u.max === Infinity ? 'No cap' : extra(u) ? `${u.max} (${u.max + extra(u)} with milestones)` : String(u.max);
 
 let md = `# Upgrades\n\nGenerated from the game code (version ${ver}). Do not edit by hand; it updates itself.\n\n`;
