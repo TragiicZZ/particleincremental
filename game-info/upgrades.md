@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.26). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.27). Do not edit by hand; it updates itself.
 
 ## How costs work
 
@@ -406,6 +406,7 @@ Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each cost
 | **Golden Collector** | Your Particle Collector can collect golden particles too. | 1 molecule | ×1 | 1 | From the start |
 | **Golden Chance** | Golden particles appear 1% more often. | 3 molecules | ×2 | 9 | From the start |
 | **Auto-Buy Particle Upgrades** | Automatically buys particle upgrades, cheapest first. | 5 molecules | ×1 | 1 | From the start |
+| **Energy Catalyst** | Triples the Energy you gain in the Particle Accelerator. Stacks with Energy Surge. | 100 molecules | ×1 | 1 | Milestone 2 |
 | **Passive Atoms** | Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level. | 500 molecules | ×2.5 | 10 | From the start |
 | **Auto-Buy Atom Upgrades** | Automatically buys atom upgrades, cheapest first. | 1.00K molecules | ×1 | 1 | From the start |
 

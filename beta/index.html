@@ -658,6 +658,7 @@ const UP=[
   {id:'m_gold',cur:'m',name:'Golden Chance',desc:'Golden particles appear 1% more often.',base:3,mult:2,max:9,eff:l=>`${1+l}% chance`},
   /* Automation */
   {id:'m_autoP',cur:'m',name:'Auto-Buy Particle Upgrades',desc:'Automatically buys particle upgrades, cheapest first.',base:5,mult:1,max:1,tog:'p',eff:l=>l?'Owned':'Off'},
+  {id:'m_energy',cur:'m',name:'Energy Catalyst',desc:'Triples the Energy you gain in the Particle Accelerator. Stacks with Energy Surge.',base:100,mult:1,max:1,reqMs:1,eff:l=>l?'×3 Energy':'×1 Energy'},
   {id:'m_passive',cur:'m',name:'Passive Atoms',desc:'Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level.',base:500,mult:2.5,max:10,eff:l=>`${l}% per second`},
   {id:'m_autoA',cur:'m',name:'Auto-Buy Atom Upgrades',desc:'Automatically buys atom upgrades, cheapest first.',base:1000,mult:1,max:1,tog:'a',eff:l=>l?'Owned':'Off'},
   {id:'a_xp',cur:'a',name:'Energy Surge',desc:'Each level adds +0.5× to the Energy you gain in the Particle Accelerator (not compounding).',base:15e9,mult:3,max:10,reqMs:1,eff:l=>xf(1+.5*l)},
@@ -1380,7 +1381,7 @@ const accW=()=>2.1; // beam speed (radians per second); constant so the rhythm n
 const accWin=()=>.15; // Perfect window each side (radians); Good is 3x wider
 let accPhaseT=performance.now(),accRate=1;
 const comboMult=()=>Math.min(3,1+.1*combo);
-const xpMult=()=>1+.5*(lv.a_xp||0); // Energy Surge (atom upgrade)
+const xpMult=()=>(1+.5*(lv.a_xp||0))*(lv.m_energy?3:1); // Energy Surge (atom upgrade) x Energy Catalyst (molecule upgrade)
 const pct=p=>p>=.1?(p*100).toFixed(0)+'%':p>=.01?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
 function gainEnergy(e){
   acc.energy+=e;let ups=0;const was=acc.lvl;
@@ -1432,7 +1433,7 @@ function updateAcc(){
   $('accNext').textContent=`Next level: +${Math.round(LVL_BONUS*100)}% particle gain`;
   $('accBonus').textContent=`+${Math.round(LVL_BONUS*acc.lvl*100)}% particle gain`;
   $('accL10').innerHTML=acc.lvl>=10?'Level 10 reward: <b>×2 particle spawn rate</b> (active)':'Level 10 reward: <b>×2 particle spawn rate</b>';
-  $('accInfo').innerHTML=`<div>Perfect hit: <b>${fmtG(2*xpMult())} Energy</b> · Good hit: <b>${fmtG(xpMult())} Energy</b>${xpMult()>1?` (Energy Surge ×${fmtG(xpMult())})`:''}</div><div>Streak: <b>${combo}</b> (×${comboMult().toFixed(1)} Energy, max ×3)</div><div>One hit per crossing. A miss resets your streak.</div>`;
+  $('accInfo').innerHTML=`<div>Perfect hit: <b>${fmtG(2*xpMult())} Energy</b> · Good hit: <b>${fmtG(xpMult())} Energy</b>${xpMult()>1?` (upgrades ×${fmtG(xpMult())})`:''}</div><div>Streak: <b>${combo}</b> (×${comboMult().toFixed(1)} Energy, max ×3)</div><div>One hit per crossing. A miss resets your streak.</div>`;
 }
 function renderDisc(){}
 function accLayout(){ // keep the ring clear of the top bar and the card below it
@@ -1617,7 +1618,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.26';
+const GAME_VERSION='1.0.27';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
