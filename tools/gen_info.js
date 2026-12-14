@@ -29,7 +29,17 @@ const req = u => u.req ? `${UP.find(x => x.id === u.req.id).name} level ${u.req.
 const maxTxt = u => u.max === Infinity ? 'No cap' : extra(u) ? `${u.max} (${u.max + extra(u)} with milestones)` : String(u.max);
 
 let md = `# Upgrades\n\nGenerated from the game code (version ${ver}). Do not edit by hand; it updates itself.\n\n`;
-md += `**Cost of a level:** base × (cost growth ^ level owned). Levels above the original cap (unlocked by milestones) also cost ×${C.OVERCAP} more for each level over.\n\n`;
+{ const ex = UP.find(u => u.id === 'more') || UP.find(u => u.max !== Infinity && u.max > 1);
+  const c0 = costAt(ex, ex.max - 1), c1 = costAt(ex, ex.max), c2 = costAt(ex, ex.max + 1);
+  md += `## How costs work\n\n**Normal levels:** each level costs the previous level's price × the upgrade's cost growth.\n\n` +
+  `**Overcap levels** (the extra levels milestones unlock past the original cap) stack a second multiplier on top: the 1st overcap level costs an extra ×${C.OVERCAP}, the 2nd an extra ×${C.OVERCAP}² (${+(C.OVERCAP ** 2).toFixed(2)}), the 3rd ×${C.OVERCAP}³ (${+(C.OVERCAP ** 3).toFixed(2)}), and so on.\n\n` +
+  `So past the cap, each level costs the previous one × (cost growth × ${C.OVERCAP}).\n\n` +
+  `**Example, ${ex.name}** (cost growth ×${ex.mult}, cap ${ex.max}):\n` +
+  `- Level ${ex.max}: ${short(c0)} (normal)\n` +
+  `- Level ${ex.max + 1}: ${short(c0)} × ${ex.mult} × ${C.OVERCAP} = ${short(c1)} (1st overcap level)\n` +
+  `- Level ${ex.max + 2}: ${short(c1)} × ${ex.mult} × ${C.OVERCAP} = ${short(c2)} (2nd overcap level)\n\n` +
+  `In each table, **× vs previous** shows the real jump between levels, so you can see where it speeds up.\n\n`; }
+
 let csv = 'currency,upgrade,description,base cost,cost growth per level,max level,max with milestones,unlocks\n';
 for (const k of ['p', 'a', 'm']) {
   const list = UP.filter(u => curOf(u) === k);
@@ -43,8 +53,14 @@ for (const k of ['p', 'a', 'm']) {
     const top = u.max === Infinity ? 50 : u.max + extra(u);
     const show = [...new Set([...Array(Math.min(10, top)).keys(), ...Array.from({ length: Math.ceil(top / 5) }, (_, i) => i * 5 + 4), u.max === Infinity ? -1 : u.max - 1, u.max === Infinity ? -1 : u.max, top - 1].filter(l => l >= 0 && l < top))].sort((a, b) => a - b);
     let total = 0, rows = [];
-    for (let l = 0; l < top; l++) { const c = costAt(u, l); total += c; if (show.includes(l)) rows.push(`| ${l + 1} | ${short(c)} | ${short(total)} |${u.max !== Infinity && l >= u.max ? ' overcap |' : ' |'}`); }
-    md += `#### ${u.name}\nEach level costs ×${u.mult} the previous one${u.max !== Infinity && extra(u) ? `; levels past ${u.max} are overcap (extra ×${C.OVERCAP} each)` : ''}.\n\n| Level | Cost | Total spent to reach it | |\n|---|---|---|---|\n${rows.join('\n')}\n\n`;
+    for (let l = 0; l < top; l++) {
+      const c = costAt(u, l); total += c; if (!show.includes(l)) continue;
+      const oc = u.max !== Infinity && l >= u.max ? l - u.max + 1 : 0;
+      const step = l ? (u.mult * (oc ? C.OVERCAP : 1)) : null;
+      rows.push(`| ${l + 1} | ${short(c)} | ${step ? '×' + +step.toFixed(3) : 'first level'} | ${oc ? `overcap #${oc}: extra ×${+(C.OVERCAP ** oc).toFixed(2)}` : 'normal'} | ${short(total)} |`);
+    }
+    const capNote = u.max !== Infinity && extra(u) ? ` Levels ${u.max + 1}-${u.max + extra(u)} are overcap: each costs the previous × ${u.mult} × ${C.OVERCAP} = **×${+(u.mult * C.OVERCAP).toFixed(3)}**.` : '';
+    md += `#### ${u.name}\nNormal levels cost **×${u.mult}** the previous one.${capNote}\n\n| Level | Cost | × vs previous | Overcap | Total spent to reach it |\n|---|---|---|---|---|\n${rows.join('\n')}\n\n`;
   }
 }
 fs.mkdirSync(path.join(ROOT, 'game-info'), { recursive: true });

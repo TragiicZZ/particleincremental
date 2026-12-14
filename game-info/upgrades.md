@@ -2,7 +2,20 @@
 
 Generated from the game code (version 1.0.4). Do not edit by hand; it updates itself.
 
-**Cost of a level:** base × (cost growth ^ level owned). Levels above the original cap (unlocked by milestones) also cost ×1.75 more for each level over.
+## How costs work
+
+**Normal levels:** each level costs the previous level's price × the upgrade's cost growth.
+
+**Overcap levels** (the extra levels milestones unlock past the original cap) stack a second multiplier on top: the 1st overcap level costs an extra ×1.75, the 2nd an extra ×1.75² (3.06), the 3rd ×1.75³ (5.36), and so on.
+
+So past the cap, each level costs the previous one × (cost growth × 1.75).
+
+**Example, More Particles** (cost growth ×1.7, cap 30):
+- Level 30: 96.39M (normal)
+- Level 31: 96.39M × 1.7 × 1.75 = 287M (1st overcap level)
+- Level 32: 287M × 1.7 × 1.75 = 853M (2nd overcap level)
+
+In each table, **× vs previous** shows the real jump between levels, so you can see where it speeds up.
 
 ## Particles upgrades
 
@@ -17,108 +30,108 @@ Generated from the game code (version 1.0.4). Do not edit by hand; it updates it
 ### Particles upgrade costs by level
 
 #### Particle Gain
-Each level costs ×1.55 the previous one.
+Normal levels cost **×1.55** the previous one.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 10 | 10 | |
-| 2 | 15 | 25 | |
-| 3 | 24 | 49 | |
-| 4 | 37 | 86 | |
-| 5 | 57 | 143 | |
-| 6 | 89 | 232 | |
-| 7 | 138 | 370 | |
-| 8 | 214 | 584 | |
-| 9 | 333 | 917 | |
-| 10 | 516 | 1.43K | |
-| 15 | 4.62K | 13.00K | |
-| 20 | 41.33K | 116K | |
-| 25 | 370K | 1.04M | |
-| 30 | 3.31M | 9.32M | |
-| 35 | 29.60M | 83.42M | |
-| 40 | 265M | 746M | |
-| 45 | 2.37B | 6.68B | |
-| 50 | 21.20B | 59.73B | |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 10 | first level | normal | 10 |
+| 2 | 15 | ×1.55 | normal | 25 |
+| 3 | 24 | ×1.55 | normal | 49 |
+| 4 | 37 | ×1.55 | normal | 86 |
+| 5 | 57 | ×1.55 | normal | 143 |
+| 6 | 89 | ×1.55 | normal | 232 |
+| 7 | 138 | ×1.55 | normal | 370 |
+| 8 | 214 | ×1.55 | normal | 584 |
+| 9 | 333 | ×1.55 | normal | 917 |
+| 10 | 516 | ×1.55 | normal | 1.43K |
+| 15 | 4.62K | ×1.55 | normal | 13.00K |
+| 20 | 41.33K | ×1.55 | normal | 116K |
+| 25 | 370K | ×1.55 | normal | 1.04M |
+| 30 | 3.31M | ×1.55 | normal | 9.32M |
+| 35 | 29.60M | ×1.55 | normal | 83.42M |
+| 40 | 265M | ×1.55 | normal | 746M |
+| 45 | 2.37B | ×1.55 | normal | 6.68B |
+| 50 | 21.20B | ×1.55 | normal | 59.73B |
 
 #### More Particles
-Each level costs ×1.7 the previous one; levels past 30 are overcap (extra ×1.75 each).
+Normal levels cost **×1.7** the previous one. Levels 31-35 are overcap: each costs the previous × 1.7 × 1.75 = **×2.975**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 20 | 20 | |
-| 2 | 34 | 54 | |
-| 3 | 57 | 111 | |
-| 4 | 98 | 209 | |
-| 5 | 167 | 376 | |
-| 6 | 283 | 659 | |
-| 7 | 482 | 1.14K | |
-| 8 | 820 | 1.96K | |
-| 9 | 1.40K | 3.36K | |
-| 10 | 2.37K | 5.73K | |
-| 15 | 33.67K | 81.75K | |
-| 20 | 478K | 1.16M | |
-| 25 | 6.79M | 16.49M | |
-| 30 | 96.39M | 234M | |
-| 31 | 287M | 521M | overcap |
-| 35 | 22.46B | 33.93B | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 20 | first level | normal | 20 |
+| 2 | 34 | ×1.7 | normal | 54 |
+| 3 | 57 | ×1.7 | normal | 111 |
+| 4 | 98 | ×1.7 | normal | 209 |
+| 5 | 167 | ×1.7 | normal | 376 |
+| 6 | 283 | ×1.7 | normal | 659 |
+| 7 | 482 | ×1.7 | normal | 1.14K |
+| 8 | 820 | ×1.7 | normal | 1.96K |
+| 9 | 1.40K | ×1.7 | normal | 3.36K |
+| 10 | 2.37K | ×1.7 | normal | 5.73K |
+| 15 | 33.67K | ×1.7 | normal | 81.75K |
+| 20 | 478K | ×1.7 | normal | 1.16M |
+| 25 | 6.79M | ×1.7 | normal | 16.49M |
+| 30 | 96.39M | ×1.7 | normal | 234M |
+| 31 | 287M | ×2.975 | overcap #1: extra ×1.75 | 521M |
+| 35 | 22.46B | ×2.975 | overcap #5: extra ×16.41 | 33.93B |
 
 #### Gain Multiplier
-Each level costs ×6 the previous one; levels past 20 are overcap (extra ×1.75 each).
+Normal levels cost **×6** the previous one. Levels 21-25 are overcap: each costs the previous × 6 × 1.75 = **×10.5**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 250 | 250 | |
-| 2 | 1.50K | 1.75K | |
-| 3 | 9.00K | 10.75K | |
-| 4 | 54.00K | 64.75K | |
-| 5 | 324K | 389K | |
-| 6 | 1.94M | 2.33M | |
-| 7 | 11.66M | 14.00M | |
-| 8 | 69.98M | 83.98M | |
-| 9 | 420M | 504M | |
-| 10 | 2.52B | 3.02B | |
-| 15 | 19.59T | 23.51T | |
-| 20 | 152Qa | 183Qa | |
-| 21 | 1.60Qi | 1.78Qi | overcap |
-| 25 | 19.44Sx | 21.49Sx | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 250 | first level | normal | 250 |
+| 2 | 1.50K | ×6 | normal | 1.75K |
+| 3 | 9.00K | ×6 | normal | 10.75K |
+| 4 | 54.00K | ×6 | normal | 64.75K |
+| 5 | 324K | ×6 | normal | 389K |
+| 6 | 1.94M | ×6 | normal | 2.33M |
+| 7 | 11.66M | ×6 | normal | 14.00M |
+| 8 | 69.98M | ×6 | normal | 83.98M |
+| 9 | 420M | ×6 | normal | 504M |
+| 10 | 2.52B | ×6 | normal | 3.02B |
+| 15 | 19.59T | ×6 | normal | 23.51T |
+| 20 | 152Qa | ×6 | normal | 183Qa |
+| 21 | 1.60Qi | ×10.5 | overcap #1: extra ×1.75 | 1.78Qi |
+| 25 | 19.44Sx | ×10.5 | overcap #5: extra ×16.41 | 21.49Sx |
 
 #### Spawn Rate Multiplier
-Each level costs ×5.5 the previous one; levels past 10 are overcap (extra ×1.75 each).
+Normal levels cost **×5.5** the previous one. Levels 11-15 are overcap: each costs the previous × 5.5 × 1.75 = **×9.625**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 400 | 400 | |
-| 2 | 2.20K | 2.60K | |
-| 3 | 12.10K | 14.70K | |
-| 4 | 66.55K | 81.25K | |
-| 5 | 366K | 447K | |
-| 6 | 2.01M | 2.46M | |
-| 7 | 11.07M | 13.53M | |
-| 8 | 60.90M | 74.43M | |
-| 9 | 335M | 409M | |
-| 10 | 1.84B | 2.25B | |
-| 11 | 17.73B | 19.98B | overcap |
-| 15 | 152T | 170T | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 400 | first level | normal | 400 |
+| 2 | 2.20K | ×5.5 | normal | 2.60K |
+| 3 | 12.10K | ×5.5 | normal | 14.70K |
+| 4 | 66.55K | ×5.5 | normal | 81.25K |
+| 5 | 366K | ×5.5 | normal | 447K |
+| 6 | 2.01M | ×5.5 | normal | 2.46M |
+| 7 | 11.07M | ×5.5 | normal | 13.53M |
+| 8 | 60.90M | ×5.5 | normal | 74.43M |
+| 9 | 335M | ×5.5 | normal | 409M |
+| 10 | 1.84B | ×5.5 | normal | 2.25B |
+| 11 | 17.73B | ×9.625 | overcap #1: extra ×1.75 | 19.98B |
+| 15 | 152T | ×9.625 | overcap #5: extra ×16.41 | 170T |
 
 #### Particle Collector
-Each level costs ×2.2 the previous one; levels past 20 are overcap (extra ×1.75 each).
+Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each costs the previous × 2.2 × 1.75 = **×3.85**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 1.00K | 1.00K | |
-| 2 | 2.20K | 3.20K | |
-| 3 | 4.84K | 8.04K | |
-| 4 | 10.65K | 18.69K | |
-| 5 | 23.43K | 42.11K | |
-| 6 | 51.54K | 93.65K | |
-| 7 | 113K | 207K | |
-| 8 | 249K | 456K | |
-| 9 | 549K | 1.01M | |
-| 10 | 1.21M | 2.21M | |
-| 15 | 62.22M | 114M | |
-| 20 | 3.21B | 5.88B | |
-| 21 | 12.35B | 18.22B | overcap |
-| 25 | 2.71T | 3.67T | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 1.00K | first level | normal | 1.00K |
+| 2 | 2.20K | ×2.2 | normal | 3.20K |
+| 3 | 4.84K | ×2.2 | normal | 8.04K |
+| 4 | 10.65K | ×2.2 | normal | 18.69K |
+| 5 | 23.43K | ×2.2 | normal | 42.11K |
+| 6 | 51.54K | ×2.2 | normal | 93.65K |
+| 7 | 113K | ×2.2 | normal | 207K |
+| 8 | 249K | ×2.2 | normal | 456K |
+| 9 | 549K | ×2.2 | normal | 1.01M |
+| 10 | 1.21M | ×2.2 | normal | 2.21M |
+| 15 | 62.22M | ×2.2 | normal | 114M |
+| 20 | 3.21B | ×2.2 | normal | 5.88B |
+| 21 | 12.35B | ×3.85 | overcap #1: extra ×1.75 | 18.22B |
+| 25 | 2.71T | ×3.85 | overcap #5: extra ×16.41 | 3.67T |
 
 ## Atoms upgrades
 
@@ -134,100 +147,100 @@ Each level costs ×2.2 the previous one; levels past 20 are overcap (extra ×1.7
 ### Atoms upgrade costs by level
 
 #### Atomic Boost
-Each level costs ×3 the previous one; levels past 10 are overcap (extra ×1.75 each).
+Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 1 | 1 | |
-| 2 | 3 | 4 | |
-| 3 | 9 | 13 | |
-| 4 | 27 | 40 | |
-| 5 | 81 | 121 | |
-| 6 | 243 | 364 | |
-| 7 | 729 | 1.09K | |
-| 8 | 2.19K | 3.28K | |
-| 9 | 6.56K | 9.84K | |
-| 10 | 19.68K | 29.52K | |
-| 11 | 103K | 133K | overcap |
-| 15 | 78.50M | 96.98M | overcap |
-| 20 | 313B | 387B | overcap |
-| 25 | 1.25Qa | 1.54Qa | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 1 | first level | normal | 1 |
+| 2 | 3 | ×3 | normal | 4 |
+| 3 | 9 | ×3 | normal | 13 |
+| 4 | 27 | ×3 | normal | 40 |
+| 5 | 81 | ×3 | normal | 121 |
+| 6 | 243 | ×3 | normal | 364 |
+| 7 | 729 | ×3 | normal | 1.09K |
+| 8 | 2.19K | ×3 | normal | 3.28K |
+| 9 | 6.56K | ×3 | normal | 9.84K |
+| 10 | 19.68K | ×3 | normal | 29.52K |
+| 11 | 103K | ×5.25 | overcap #1: extra ×1.75 | 133K |
+| 15 | 78.50M | ×5.25 | overcap #5: extra ×16.41 | 96.98M |
+| 20 | 313B | ×5.25 | overcap #10: extra ×269.39 | 387B |
+| 25 | 1.25Qa | ×5.25 | overcap #15: extra ×4421.51 | 1.54Qa |
 
 #### Atomic Yield
-Each level costs ×3 the previous one; levels past 10 are overcap (extra ×1.75 each).
+Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 5 | 5 | |
-| 2 | 15 | 20 | |
-| 3 | 45 | 65 | |
-| 4 | 135 | 200 | |
-| 5 | 405 | 605 | |
-| 6 | 1.22K | 1.82K | |
-| 7 | 3.65K | 5.46K | |
-| 8 | 10.94K | 16.40K | |
-| 9 | 32.80K | 49.20K | |
-| 10 | 98.42K | 148K | |
-| 11 | 517K | 664K | overcap |
-| 15 | 393M | 485M | overcap |
-| 20 | 1.57T | 1.93T | overcap |
-| 25 | 6.24Qa | 7.71Qa | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 5 | first level | normal | 5 |
+| 2 | 15 | ×3 | normal | 20 |
+| 3 | 45 | ×3 | normal | 65 |
+| 4 | 135 | ×3 | normal | 200 |
+| 5 | 405 | ×3 | normal | 605 |
+| 6 | 1.22K | ×3 | normal | 1.82K |
+| 7 | 3.65K | ×3 | normal | 5.46K |
+| 8 | 10.94K | ×3 | normal | 16.40K |
+| 9 | 32.80K | ×3 | normal | 49.20K |
+| 10 | 98.42K | ×3 | normal | 148K |
+| 11 | 517K | ×5.25 | overcap #1: extra ×1.75 | 664K |
+| 15 | 393M | ×5.25 | overcap #5: extra ×16.41 | 485M |
+| 20 | 1.57T | ×5.25 | overcap #10: extra ×269.39 | 1.93T |
+| 25 | 6.24Qa | ×5.25 | overcap #15: extra ×4421.51 | 7.71Qa |
 
 #### Atomic Spawn
-Each level costs ×3 the previous one; levels past 10 are overcap (extra ×1.75 each).
+Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 2 | 2 | |
-| 2 | 6 | 8 | |
-| 3 | 18 | 26 | |
-| 4 | 54 | 80 | |
-| 5 | 162 | 242 | |
-| 6 | 486 | 728 | |
-| 7 | 1.46K | 2.19K | |
-| 8 | 4.37K | 6.56K | |
-| 9 | 13.12K | 19.68K | |
-| 10 | 39.37K | 59.05K | |
-| 11 | 207K | 266K | overcap |
-| 15 | 157M | 194M | overcap |
-| 20 | 626B | 774B | overcap |
-| 25 | 2.50Qa | 3.09Qa | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 2 | first level | normal | 2 |
+| 2 | 6 | ×3 | normal | 8 |
+| 3 | 18 | ×3 | normal | 26 |
+| 4 | 54 | ×3 | normal | 80 |
+| 5 | 162 | ×3 | normal | 242 |
+| 6 | 486 | ×3 | normal | 728 |
+| 7 | 1.46K | ×3 | normal | 2.19K |
+| 8 | 4.37K | ×3 | normal | 6.56K |
+| 9 | 13.12K | ×3 | normal | 19.68K |
+| 10 | 39.37K | ×3 | normal | 59.05K |
+| 11 | 207K | ×5.25 | overcap #1: extra ×1.75 | 266K |
+| 15 | 157M | ×5.25 | overcap #5: extra ×16.41 | 194M |
+| 20 | 626B | ×5.25 | overcap #10: extra ×269.39 | 774B |
+| 25 | 2.50Qa | ×5.25 | overcap #15: extra ×4421.51 | 3.09Qa |
 
 #### Atomic Collection
-Each level costs ×3 the previous one; levels past 5 are overcap (extra ×1.75 each).
+Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 5 | 5 | |
-| 2 | 15 | 20 | |
-| 3 | 45 | 65 | |
-| 4 | 135 | 200 | |
-| 5 | 405 | 605 | |
-| 6 | 2.13K | 2.73K | overcap |
-| 7 | 11.16K | 13.89K | overcap |
-| 8 | 58.60K | 72.50K | overcap |
-| 9 | 308K | 380K | overcap |
-| 10 | 1.62M | 2.00M | overcap |
-| 15 | 6.44B | 7.96B | overcap |
-| 20 | 25.69T | 31.74T | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 5 | first level | normal | 5 |
+| 2 | 15 | ×3 | normal | 20 |
+| 3 | 45 | ×3 | normal | 65 |
+| 4 | 135 | ×3 | normal | 200 |
+| 5 | 405 | ×3 | normal | 605 |
+| 6 | 2.13K | ×5.25 | overcap #1: extra ×1.75 | 2.73K |
+| 7 | 11.16K | ×5.25 | overcap #2: extra ×3.06 | 13.89K |
+| 8 | 58.60K | ×5.25 | overcap #3: extra ×5.36 | 72.50K |
+| 9 | 308K | ×5.25 | overcap #4: extra ×9.38 | 380K |
+| 10 | 1.62M | ×5.25 | overcap #5: extra ×16.41 | 2.00M |
+| 15 | 6.44B | ×5.25 | overcap #10: extra ×269.39 | 7.96B |
+| 20 | 25.69T | ×5.25 | overcap #15: extra ×4421.51 | 31.74T |
 
 #### Atomic Collection Speed
-Each level costs ×3 the previous one; levels past 5 are overcap (extra ×1.75 each).
+Normal levels cost **×3** the previous one. Levels 6-20 are overcap: each costs the previous × 3 × 1.75 = **×5.25**.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 100 | 100 | |
-| 2 | 300 | 400 | |
-| 3 | 900 | 1.30K | |
-| 4 | 2.70K | 4.00K | |
-| 5 | 8.10K | 12.10K | |
-| 6 | 42.52K | 54.63K | overcap |
-| 7 | 223K | 278K | overcap |
-| 8 | 1.17M | 1.45M | overcap |
-| 9 | 6.15M | 7.60M | overcap |
-| 10 | 32.31M | 39.91M | overcap |
-| 15 | 129B | 159B | overcap |
-| 20 | 514T | 635T | overcap |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 100 | first level | normal | 100 |
+| 2 | 300 | ×3 | normal | 400 |
+| 3 | 900 | ×3 | normal | 1.30K |
+| 4 | 2.70K | ×3 | normal | 4.00K |
+| 5 | 8.10K | ×3 | normal | 12.10K |
+| 6 | 42.52K | ×5.25 | overcap #1: extra ×1.75 | 54.63K |
+| 7 | 223K | ×5.25 | overcap #2: extra ×3.06 | 278K |
+| 8 | 1.17M | ×5.25 | overcap #3: extra ×5.36 | 1.45M |
+| 9 | 6.15M | ×5.25 | overcap #4: extra ×9.38 | 7.60M |
+| 10 | 32.31M | ×5.25 | overcap #5: extra ×16.41 | 39.91M |
+| 15 | 129B | ×5.25 | overcap #10: extra ×269.39 | 159B |
+| 20 | 514T | ×5.25 | overcap #15: extra ×4421.51 | 635T |
 
 ## Molecules upgrades
 
@@ -242,33 +255,33 @@ Each level costs ×3 the previous one; levels past 5 are overcap (extra ×1.75 e
 ### Molecules upgrade costs by level
 
 #### Golden Chance
-Each level costs ×2 the previous one.
+Normal levels cost **×2** the previous one.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 3 | 3 | |
-| 2 | 6 | 9 | |
-| 3 | 12 | 21 | |
-| 4 | 24 | 45 | |
-| 5 | 48 | 93 | |
-| 6 | 96 | 189 | |
-| 7 | 192 | 381 | |
-| 8 | 384 | 765 | |
-| 9 | 768 | 1.53K | |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 3 | first level | normal | 3 |
+| 2 | 6 | ×2 | normal | 9 |
+| 3 | 12 | ×2 | normal | 21 |
+| 4 | 24 | ×2 | normal | 45 |
+| 5 | 48 | ×2 | normal | 93 |
+| 6 | 96 | ×2 | normal | 189 |
+| 7 | 192 | ×2 | normal | 381 |
+| 8 | 384 | ×2 | normal | 765 |
+| 9 | 768 | ×2 | normal | 1.53K |
 
 #### Passive Atoms
-Each level costs ×2.5 the previous one.
+Normal levels cost **×2.5** the previous one.
 
-| Level | Cost | Total spent to reach it | |
-|---|---|---|---|
-| 1 | 500 | 500 | |
-| 2 | 1.25K | 1.75K | |
-| 3 | 3.13K | 4.88K | |
-| 4 | 7.81K | 12.69K | |
-| 5 | 19.53K | 32.22K | |
-| 6 | 48.83K | 81.05K | |
-| 7 | 122K | 203K | |
-| 8 | 305K | 508K | |
-| 9 | 763K | 1.27M | |
-| 10 | 1.91M | 3.18M | |
+| Level | Cost | × vs previous | Overcap | Total spent to reach it |
+|---|---|---|---|---|
+| 1 | 500 | first level | normal | 500 |
+| 2 | 1.25K | ×2.5 | normal | 1.75K |
+| 3 | 3.13K | ×2.5 | normal | 4.88K |
+| 4 | 7.81K | ×2.5 | normal | 12.69K |
+| 5 | 19.53K | ×2.5 | normal | 32.22K |
+| 6 | 48.83K | ×2.5 | normal | 81.05K |
+| 7 | 122K | ×2.5 | normal | 203K |
+| 8 | 305K | ×2.5 | normal | 508K |
+| 9 | 763K | ×2.5 | normal | 1.27M |
+| 10 | 1.91M | ×2.5 | normal | 3.18M |
 
