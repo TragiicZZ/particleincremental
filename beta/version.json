@@ -1,6 +1,15 @@
 {
-  "version": "1.0.29",
+  "version": "1.0.30",
   "notes": [
+    {
+      "version": "1.0.30",
+      "date": "December 14, 2026",
+      "changes": [
+        "New Accelerator reward at level 20: ×1.5 molecule gain.",
+        "The Accelerator panel now shows only your next level reward and what it gives.",
+        "New Milestone 3: Molecular Mastery, unlocks at 1,000 molecules earned in total. It gives ×2 Energy gain, ×2 atom gain, and particle upgrades no longer spend particles (you still need enough to buy them)."
+      ]
+    },
     {
       "version": "1.0.29",
       "date": "December 14, 2026",

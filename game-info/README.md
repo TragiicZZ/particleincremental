@@ -6,4 +6,4 @@ Everything here is generated from the game code and updates itself whenever the 
 - [upgrades.csv](upgrades.csv): the same upgrades as a spreadsheet
 - [progression.md](progression.md): spawn rates, reset formulas, milestones and accelerator leveling
 
-Source: the beta (newest) version, 1.0.29.
+Source: the beta (newest) version, 1.0.30.

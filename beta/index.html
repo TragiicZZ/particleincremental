@@ -593,6 +593,7 @@ const AUTO=0.5; // collector speed per level, particles per second
 const MS=[
   {need:1,name:'First Molecule',rewards:['×2 particle gain','×1.5 particle spawn rate','×1.5 atom gain','×1.25 collector speed','+5 max level on every capped upgrade']},
   {need:20,name:'Molecular Momentum',rewards:['×5 particle gain','+10 max level on capped atom upgrades (+5 for Atomic Collection and Atomic Collection Speed)','Start every run with Atomic Collection level 1','Free Keep Collector, kept through molecule resets','Removes the 5B atom reset cap','Unlocks the Particle Accelerator']},
+  {need:1000,name:'Molecular Mastery',rewards:['×2 Energy gain in the Particle Accelerator','×2 atom gain','Particle upgrades no longer spend particles (you still need enough to buy them)']},
 ];
 // Milestone 1 unlocks with your first molecule; later milestones unlock once your molecules earned in total
 // reach their goal. Nothing is spent, and molecules spent on upgrades still count toward the total.
@@ -618,7 +619,7 @@ const gainPer=()=>(1+lv.gain)*gainMult()*2**(lv.a_boost||0)*msGain()*lvlBonus();
 const life=()=>7; // seconds a particle stays before fading
 const ATOM_AT=10000; // particles needed for the first atom
 const ATOM_POW=0.5; // atoms = (particles / 10K) ^ 0.5, so 4x the particles gives 2x the atoms
-const atomMult=(l=lv.a_gain||0)=>1.5**l*(ms(0)?1.5:1)*(acc.lvl>=15?2:1); // Atomic Yield, milestones and Accelerator level 15
+const atomMult=(l=lv.a_gain||0)=>1.5**l*(ms(0)?1.5:1)*(acc.lvl>=15?2:1)*(ms(2)?2:1); // Atomic Yield, milestones and Accelerator level 15
 const MOL_AT=1e7; // 1,000,000 atoms (in tenths): atom gain stops here and Molecules unlock
 const atomGainT=()=>count>=ATOM_AT?Math.min(atomCap(),Math.floor((count/ATOM_AT)**ATOM_POW*10*atomMult()+1e-9)):0; // in tenths
 let molUnlocked=false,view='p',molT=0,molTotT=0,mtab='r'; // molecules in tenths: molT to spend, molTotT earned in total (milestones use the total)
@@ -629,8 +630,9 @@ const MOL_POW=1/3; // molecules = (atoms / 1M) ^ (1/3)
 const MOL_NEED=1e7; // 1,000,000 atoms (in tenths) for the first molecule
 const molBasisT=()=>atomsT; // only the atoms you own count toward molecules
 const molGainT=()=>{const b=molBasisT();if(b<MOL_NEED)return 0;if(molTotT<10)return 10; // the first molecule is always exactly 1
-  return Math.floor((b/MOL_NEED)**MOL_POW*10+1e-9)}; // 8x the atoms gives 2x the molecules
-const nextMolAt=g=>Math.ceil(((g+1)/10-1e-9)**(1/MOL_POW)*MOL_NEED/10); // atoms needed for the next 0.1
+  return Math.floor((b/MOL_NEED)**MOL_POW*10*molMult()+1e-9)};
+const molMult=()=>acc.lvl>=20?1.5:1; // Accelerator level 20 // 8x the atoms gives 2x the molecules
+const nextMolAt=g=>Math.ceil(((g+1)/10/molMult()-1e-9)**(1/MOL_POW)*MOL_NEED/10); // atoms needed for the next 0.1
 const nextAtomAt=g=>Math.max(ATOM_AT,Math.ceil(((g+1)/10/atomMult()-1e-9)**(1/ATOM_POW)*ATOM_AT)); // particles needed for the next 0.1
 const fa=t=>{const v=t/10;return v>=1e9?fmtC(v):v>=1e5?fmt(v):v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})};
 const atomsOn=()=>resets>0||atomsT>0;
@@ -667,7 +669,8 @@ const UP=[
 ];
 const isA=u=>u.cur==='a',isM=u=>u.cur==='m',curOf=u=>u.cur||'p';
 const have=u=>isA(u)?atomsT/10:isM(u)?molT/10:u.cur==='q'?acc.quarks:count;
-function pay(u,c){if(isA(u))atomsT-=c*10;else if(isM(u))molT-=c*10;else if(u.cur==='q')acc.quarks-=c;else count-=c}
+function pay(u,c){if(curOf(u)==='p'&&ms(2))return; // Milestone 3: particle upgrades are free
+  if(isA(u))atomsT-=c*10;else if(isM(u))molT-=c*10;else if(u.cur==='q')acc.quarks-=c;else count-=c}
 const costLabel=(u,c)=>u.cur==='q'?`${fmtC(c)} ${c===1?'Quark':'Quarks'}`:isA(u)?`${fmtC(c)} ${c===1?'Atom':'Atoms'}`:isM(u)?`${fmtC(c)} ${c===1?'Molecule':'Molecules'}`:fmtC(c);
 const locked=u=>u.reqMs?!ms(u.reqMs):u.reqGem?!acc.found[u.reqGem]:u.req&&lv[u.req.id]<u.req.lv;
 // Levels past an upgrade's original cap (unlocked by milestones) cost an extra x2 for each level over
@@ -1377,6 +1380,11 @@ function earn(g){count+=g;earnAcc+=g}
    Click as they meet: Perfect gives 2 Energy, Good gives 1, and each hit in a row adds 10% (up to x3).
    One hit counts per crossing, and a miss resets the streak. Energy fills the bar; a full bar is a level. */
 const LVL_BONUS=.05; // +5% particle gain per level
+const LVL_REWARDS=[
+  {l:10,t:'×2 particle spawn rate'},
+  {l:15,t:'×2 atom gain, and every level gives +10% particle gain instead of +5% (earlier levels too)'},
+  {l:20,t:'×1.5 molecule gain'},
+];
 const lvlPer=(l=acc.lvl||0)=>l>=15?.10:LVL_BONUS; // level 15: every level (old ones too) gives +10% instead of +5%
 const lvlBonus=()=>1+lvlPer()*(acc.lvl||0);
 const lvlPct=()=>Math.round(lvlPer()*(acc.lvl||0)*100);
@@ -1385,13 +1393,12 @@ const accW=()=>2.1; // beam speed (radians per second); constant so the rhythm n
 const accWin=()=>.15; // Perfect window each side (radians); Good is 3x wider
 let accPhaseT=performance.now(),accRate=1;
 const comboMult=()=>Math.min(3,1+.1*combo);
-const xpMult=()=>(1+.5*(lv.a_xp||0))*(lv.m_energy?3:1); // Energy Surge (atom upgrade) x Energy Catalyst (molecule upgrade)
+const xpMult=()=>(1+.5*(lv.a_xp||0))*(lv.m_energy?3:1)*(ms(2)?2:1); // Milestone 3 x2; Energy Surge (atom upgrade) x Energy Catalyst (molecule upgrade)
 const pct=p=>p>=.1?(p*100).toFixed(0)+'%':p>=.01?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
 function gainEnergy(e){
   acc.energy+=e;let ups=0;const was=acc.lvl;
   while(acc.energy>=needFor(acc.lvl)){acc.energy-=needFor(acc.lvl);acc.lvl++;ups++}
-  if(was<10&&acc.lvl>=10){toast('Accelerator level 10: ×2 particle spawn rate!');renderShop()}
-  if(was<15&&acc.lvl>=15){toast('Accelerator level 15: ×2 atom gain, and every level now gives +10% particle gain!');renderShop()}
+  for(const r of LVL_REWARDS)if(was<r.l&&acc.lvl>=r.l){toast(`Accelerator level ${r.l}: ${r.t}!`);renderShop()}
   if(ups){flash=.8;const L=accLayout();for(let i=texts.length-1;i>=0;i--)if(texts[i].lvl)texts.splice(i,1);
     texts.push({x:L.cx,y:L.cy+L.R*.42+52,life:2.4,t:`Level ${acc.lvl}!`,big:true,c:'#ffe3a3',lvl:true});
     for(let i=0;i<70&&pops.length<CAP.pops+80;i++){const a=Math.random()*Math.PI*2,sp=120+Math.random()*300;pops.push({x:L.cx,y:L.cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,hue:i%2?200:45})}
@@ -1437,7 +1444,7 @@ function updateAcc(){
   $('accBar').style.width=Math.min(100,acc.energy/need*100)+'%';
   $('accNext').textContent=acc.lvl===14?`Next level: Level 15! Every level becomes +10% (+${Math.round(.1*15*100)}% total) and ×2 atom gain`:`Next level: +${Math.round(lvlPer()*100)}% particle gain`;
   $('accBonus').textContent=`+${lvlPct()}% particle gain`;
-  $('accL10').innerHTML=`<div>Level 10: <b>×2 particle spawn rate</b>${acc.lvl>=10?' (active)':''}</div><div>Level 15: <b>×2 atom gain</b>, and every level gives <b>+10%</b> instead of +5%${acc.lvl>=15?' (active)':''}</div>`;
+  {const n=LVL_REWARDS.find(r=>r.l>acc.lvl);$('accL10').innerHTML=n?`Next reward at level ${n.l}: <b>${n.t}</b>`:'All level rewards unlocked. More coming soon.'}
   $('accInfo').innerHTML=`<div>Perfect hit: <b>${fmtG(2*xpMult())} Energy</b> · Good hit: <b>${fmtG(xpMult())} Energy</b>${xpMult()>1?` (upgrades ×${fmtG(xpMult())})`:''}</div><div>Streak: <b>${combo}</b> (×${comboMult().toFixed(1)} Energy, max ×3)</div><div>One hit per crossing. A miss resets your streak.</div>`;
 }
 function renderDisc(){}
@@ -1623,7 +1630,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.29';
+const GAME_VERSION='1.0.30';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
