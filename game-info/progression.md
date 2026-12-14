@@ -1,6 +1,6 @@
 # Progression and formulas
 
-Generated from the game code (version 1.0.32).
+Generated from the game code (version 1.0.33).
 
 ## Particles
 - Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).
@@ -35,4 +35,5 @@ Generated from the game code (version 1.0.32).
 - Level 10: ×2 particle spawn rate.
 - Level 15: ×2 atom gain, and every level (including earlier ones) gives +10% particle gain instead of +5%.
 - Level 20: ×1.5 molecule gain.
+- Level 25: ×2 collector speed, and +10% atom gain per level (earlier levels too).
 - Example: level 1 needs 10 total Energy, level 5 needs 98 total Energy, level 10 needs 541 total Energy, level 20 needs 11.51K total Energy, level 30 needs 232K total Energy.

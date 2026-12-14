@@ -1,6 +1,14 @@
 {
-  "version": "1.0.32",
+  "version": "1.0.33",
   "notes": [
+    {
+      "version": "1.0.33",
+      "date": "December 14, 2026",
+      "changes": [
+        "New Accelerator reward at level 25: ×2 collector speed, and +10% atom gain for every Accelerator level, earlier levels included (level 25 = +250% atoms).",
+        "The Accelerator panel shows your atom gain bonus next to your particle gain bonus once you reach level 25."
+      ]
+    },
     {
       "version": "1.0.32",
       "date": "December 14, 2026",

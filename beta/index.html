@@ -615,7 +615,7 @@ function buyMilestone(i){
 const MS2_SMALL=['a_collect','a_cspeed']; // these only get +5 from Milestone 2 (max 15), not +10
 const capOf=u=>u.id==='m_energy'?(ms(2)?2:1): // Energy Catalyst level 2 needs Milestone 3
   u.max===Infinity||u.max===1||u.cur==='m'||u.cur==='q'?u.max:u.max+(ms(0)?5:0)+(ms(1)&&u.cur==='a'?(MS2_SMALL.includes(u.id)?5:10):0)+(ms(2)&&u.id==='smult'?5:0); // Milestone 3: +5 Spawn Rate Multiplier
-const cSpeed=()=>1.5**(lv.a_cspeed||0)*(ms(0)?1.25:1); // Atomic Collection Speed
+const cSpeed=()=>1.5**(lv.a_cspeed||0)*(ms(0)?1.25:1)*(acc.lvl>=25?2:1); // Atomic Collection Speed, Milestone 1, Accelerator level 25
 const GMULT=2,SMULT=1.25;
 const gainMult=(l=lv.gmult)=>GMULT**l, spawnMult=(l=lv.smult)=>SMULT**l;
 const msGain=()=>(ms(0)?2:1)*(ms(1)?5:1);
@@ -623,7 +623,7 @@ const gainPer=()=>(1+lv.gain)*gainMult()*2**(lv.a_boost||0)*msGain()*lvlBonus();
 const life=()=>7; // seconds a particle stays before fading
 const ATOM_AT=10000; // particles needed for the first atom
 const ATOM_POW=0.5; // atoms = (particles / 10K) ^ 0.5, so 4x the particles gives 2x the atoms
-const atomMult=(l=lv.a_gain||0)=>1.5**l*(ms(0)?1.5:1)*(acc.lvl>=15?2:1)*(ms(2)?2:1); // Atomic Yield, milestones and Accelerator level 15
+const atomMult=(l=lv.a_gain||0)=>1.5**l*(ms(0)?1.5:1)*(acc.lvl>=15?2:1)*(acc.lvl>=25?1+.1*acc.lvl:1)*(ms(2)?2:1); // Atomic Yield, milestones, Accelerator level 15 (x2) and 25 (+10% per level)
 const MOL_AT=1e7; // 1,000,000 atoms (in tenths): atom gain stops here and Molecules unlock
 const atomGainT=()=>count>=ATOM_AT?Math.min(atomCap(),Math.floor((count/ATOM_AT)**ATOM_POW*10*atomMult()+1e-9)):0; // in tenths
 let molUnlocked=false,view='p',molT=0,molTotT=0,mtab='r'; // molecules in tenths: molT to spend, molTotT earned in total (milestones use the total)
@@ -1389,6 +1389,7 @@ const LVL_REWARDS=[
   {l:10,t:'×2 particle spawn rate'},
   {l:15,t:'×2 atom gain, and every level gives +10% particle gain instead of +5% (earlier levels too)'},
   {l:20,t:'×1.5 molecule gain'},
+  {l:25,t:'×2 collector speed, and +10% atom gain per level (earlier levels too)'},
 ];
 const lvlPer=(l=acc.lvl||0)=>l>=15?.10:LVL_BONUS; // level 15: every level (old ones too) gives +10% instead of +5%
 const lvlBonus=()=>1+lvlPer()*(acc.lvl||0);
@@ -1448,7 +1449,7 @@ function updateAcc(){
   $('accXp').textContent=`${fmtG(Math.floor(acc.energy*10)/10)} / ${fmt(need)} Energy`;
   $('accBar').style.width=Math.min(100,acc.energy/need*100)+'%';
   $('accNext').textContent=acc.lvl===14?`Next level: Level 15! Every level becomes +10% (+${Math.round(.1*15*100)}% total) and ×2 atom gain`:`Next level: +${Math.round(lvlPer()*100)}% particle gain`;
-  $('accBonus').textContent=`+${lvlPct()}% particle gain`;
+  $('accBonus').textContent=`+${lvlPct()}% particle gain`+(acc.lvl>=25?`, +${Math.round(acc.lvl*10)}% atom gain`:'');
   {const got=LVL_REWARDS.filter(r=>acc.lvl>=r.l),n=LVL_REWARDS.find(r=>r.l>acc.lvl);
    $('accL10').innerHTML=got.map(r=>`<div>Level ${r.l}: <b>${r.t}</b> (active)</div>`).join('')+
      `<div>${n?`Next reward at level ${n.l}: <b>${n.t}</b>`:'All level rewards unlocked. More coming soon.'}</div>`}
@@ -1637,7 +1638,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.32';
+const GAME_VERSION='1.0.33';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
