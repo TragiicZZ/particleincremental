@@ -1,8 +1,6 @@
 {
-  "version": "1.0.14",
+  "version": "1.0.15",
   "notes": [
-    "Collector beams are now drawn as one stretched image instead of thick soft lines, which were very slow for the graphics card at full screen. They look the same.",
-    "Floating numbers and sparkles are handed to the graphics card once instead of every frame.",
-    "Testers: the Performance test now has separate Beams, Numbers and Sparkles switches."
+    "Fixed the hint under the Reset for Atoms button (like \"Maximum reached. Press to unlock Molecules!\") spilling out of the button. Long hints now wrap onto a second line inside it."
   ]
 }

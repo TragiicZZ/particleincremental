@@ -281,7 +281,9 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
   #atomBtn svg{width:46px;height:46px;color:#e7c6ff;flex:none;filter:drop-shadow(0 0 8px #c48bff);animation:spin 6s linear infinite;will-change:transform}
   #atomBtn b{display:block;font:600 17px "Space Grotesk",sans-serif}
   #atomBtn small{display:block;font-size:13px;color:#d8c2f5}
-  #atomBtn b,#atomBtn small{white-space:nowrap}
+  #atomBtn b{white-space:nowrap}
+  #atomBtn small{white-space:normal;line-height:1.3}
+  #atomBtn>span{min-width:0}
   #atomBtn{padding-right:68px!important;width:var(--hudw);justify-content:space-between}
   #atomBtn>span{text-align:center}
   @media(max-width:480px){#atomBtn{padding-right:52px!important}}
@@ -1594,7 +1596,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.14';
+const GAME_VERSION='1.0.15';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
