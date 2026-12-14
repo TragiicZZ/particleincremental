@@ -5,10 +5,10 @@
       "version": "1.0.0",
       "date": "December 14, 2026",
       "changes": [
-        "Particle Incremental is now on its own website!",
+        "Particle Incremental is now a Windows app!",
         "Particles, atoms, molecules, milestones and the Particle Accelerator leveling system.",
-        "Install the game as an app from Chrome or Edge, and play offline.",
-        "New versions show an Update Now button, and your save is always kept."
+        "The game updates itself: new versions show Update Now and a changelog, and your save is always kept.",
+        "Plays offline after the first launch."
       ]
     }
   ]

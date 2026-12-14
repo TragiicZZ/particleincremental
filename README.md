@@ -2,6 +2,7 @@
 
 An incremental idle game: catch particles, build atoms and molecules, and level up the Particle Accelerator.
 
-Play it at **https://tragiiczz.github.io/particleincremental/**
+**Download for Windows:** https://tragiiczz.github.io/particleincremental/
 
-To release an update: change the game in `index.html`, raise `GAME_VERSION` there, and put the same number in `version.json`. Players see an "Update available" button and keep their saves.
+The app loads the game from `play/`, so updates reach players without reinstalling.
+To release an update: change `play/index.html`, raise `GAME_VERSION` in it, and add the new version and its changes to `play/version.json`.
