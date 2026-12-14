@@ -1,6 +1,15 @@
 {
-  "version": "1.0.27",
+  "version": "1.0.28",
   "notes": [
+    {
+      "version": "1.0.28",
+      "date": "December 14, 2026",
+      "changes": [
+        "New Accelerator reward at level 15: ×2 atom gain.",
+        "Also at level 15: every Accelerator level, including all earlier ones, gives +10% particle gain instead of +5% (level 15 = +150% instead of +75%).",
+        "The Accelerator panel lists the level 10 and level 15 rewards and marks the ones you have."
+      ]
+    },
     {
       "version": "1.0.27",
       "date": "December 14, 2026",

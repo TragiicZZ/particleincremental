@@ -617,7 +617,7 @@ const gainPer=()=>(1+lv.gain)*gainMult()*2**(lv.a_boost||0)*msGain()*lvlBonus();
 const life=()=>7; // seconds a particle stays before fading
 const ATOM_AT=10000; // particles needed for the first atom
 const ATOM_POW=0.5; // atoms = (particles / 10K) ^ 0.5, so 4x the particles gives 2x the atoms
-const atomMult=(l=lv.a_gain||0)=>1.5**l*(ms(0)?1.5:1); // Atomic Yield and milestones
+const atomMult=(l=lv.a_gain||0)=>1.5**l*(ms(0)?1.5:1)*(acc.lvl>=15?2:1); // Atomic Yield, milestones and Accelerator level 15
 const MOL_AT=1e7; // 1,000,000 atoms (in tenths): atom gain stops here and Molecules unlock
 const atomGainT=()=>count>=ATOM_AT?Math.min(atomCap(),Math.floor((count/ATOM_AT)**ATOM_POW*10*atomMult()+1e-9)):0; // in tenths
 let molUnlocked=false,view='p',molT=0,molTotT=0,mtab='r'; // molecules in tenths: molT to spend, molTotT earned in total (milestones use the total)
@@ -955,7 +955,7 @@ function renderAdmin(){
     <div class="arow">${btn('mReset','Molecule reset now')}${btn('mIntro','Replay molecule intro')}</div>
     <h4>Molecule upgrades</h4>${upBox('m')}`;
   if(admTab==='x')h=`<h4>Accelerator</h4>${accOn()?'':'<p class="anote">Locked until Milestone 2. Unlock it in the Molecules tab.</p>'}${resBox('lvl')}${resBox('energy')}
-    <p class="anote">Level bonus: <b>+${Math.round(LVL_BONUS*acc.lvl*100)}%</b> particle gain · next level needs ${fmt(needFor(acc.lvl))} Energy.</p>
+    <p class="anote">Level bonus: <b>+${lvlPct()}%</b> particle gain · next level needs ${fmt(needFor(acc.lvl))} Energy.</p>
     <div class="arow">${btn('xUp','+1 Level')}${btn('xZero','Reset accelerator','danger')}</div>`;
   if(admTab==='w')h=`<h4>Game speed</h4><div class="seg" id="speedSeg">${[1,2,5,10,25].map(x=>`<button data-sp="${x}" aria-pressed="${x===speed}">${x}×</button>`).join('')}</div>
     <h4>Particles on screen</h4><div class="arow">${btn('w20','Spawn 20')}${btn('w100','Spawn 100')}${btn('wGold','Spawn Golden')}${btn('wClear','Clear')}</div>
@@ -1375,7 +1375,9 @@ function earn(g){count+=g;earnAcc+=g}
    Click as they meet: Perfect gives 2 Energy, Good gives 1, and each hit in a row adds 10% (up to x3).
    One hit counts per crossing, and a miss resets the streak. Energy fills the bar; a full bar is a level. */
 const LVL_BONUS=.05; // +5% particle gain per level
-const lvlBonus=()=>1+LVL_BONUS*(acc.lvl||0);
+const lvlPer=(l=acc.lvl||0)=>l>=15?.10:LVL_BONUS; // level 15: every level (old ones too) gives +10% instead of +5%
+const lvlBonus=()=>1+lvlPer()*(acc.lvl||0);
+const lvlPct=()=>Math.round(lvlPer()*(acc.lvl||0)*100);
 const needFor=l=>Math.floor(10*1.35**l); // energy for the next level
 const accW=()=>2.1; // beam speed (radians per second); constant so the rhythm never changes
 const accWin=()=>.15; // Perfect window each side (radians); Good is 3x wider
@@ -1387,10 +1389,11 @@ function gainEnergy(e){
   acc.energy+=e;let ups=0;const was=acc.lvl;
   while(acc.energy>=needFor(acc.lvl)){acc.energy-=needFor(acc.lvl);acc.lvl++;ups++}
   if(was<10&&acc.lvl>=10){toast('Accelerator level 10: ×2 particle spawn rate!');renderShop()}
+  if(was<15&&acc.lvl>=15){toast('Accelerator level 15: ×2 atom gain, and every level now gives +10% particle gain!');renderShop()}
   if(ups){flash=.8;const L=accLayout();for(let i=texts.length-1;i>=0;i--)if(texts[i].lvl)texts.splice(i,1);
     texts.push({x:L.cx,y:L.cy+L.R*.42+52,life:2.4,t:`Level ${acc.lvl}!`,big:true,c:'#ffe3a3',lvl:true});
     for(let i=0;i<70&&pops.length<CAP.pops+80;i++){const a=Math.random()*Math.PI*2,sp=120+Math.random()*300;pops.push({x:L.cx,y:L.cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,hue:i%2?200:45})}
-    toast(`Accelerator Level ${acc.lvl}: +${Math.round(LVL_BONUS*acc.lvl*100)}% particle gain`);renderShop()}
+    toast(`Accelerator Level ${acc.lvl}: +${lvlPct()}% particle gain`);renderShop()}
   dirty=true;
 }
 function accTick(dt){
@@ -1430,9 +1433,9 @@ function updateAcc(){
   $('accLvl').textContent=`Level ${acc.lvl}`;$('accLvlBig').textContent=`Level ${acc.lvl}`;
   $('accXp').textContent=`${fmtG(Math.floor(acc.energy*10)/10)} / ${fmt(need)} Energy`;
   $('accBar').style.width=Math.min(100,acc.energy/need*100)+'%';
-  $('accNext').textContent=`Next level: +${Math.round(LVL_BONUS*100)}% particle gain`;
-  $('accBonus').textContent=`+${Math.round(LVL_BONUS*acc.lvl*100)}% particle gain`;
-  $('accL10').innerHTML=acc.lvl>=10?'Level 10 reward: <b>×2 particle spawn rate</b> (active)':'Level 10 reward: <b>×2 particle spawn rate</b>';
+  $('accNext').textContent=acc.lvl===14?`Next level: Level 15! Every level becomes +10% (+${Math.round(.1*15*100)}% total) and ×2 atom gain`:`Next level: +${Math.round(lvlPer()*100)}% particle gain`;
+  $('accBonus').textContent=`+${lvlPct()}% particle gain`;
+  $('accL10').innerHTML=`<div>Level 10: <b>×2 particle spawn rate</b>${acc.lvl>=10?' (active)':''}</div><div>Level 15: <b>×2 atom gain</b>, and every level gives <b>+10%</b> instead of +5%${acc.lvl>=15?' (active)':''}</div>`;
   $('accInfo').innerHTML=`<div>Perfect hit: <b>${fmtG(2*xpMult())} Energy</b> · Good hit: <b>${fmtG(xpMult())} Energy</b>${xpMult()>1?` (upgrades ×${fmtG(xpMult())})`:''}</div><div>Streak: <b>${combo}</b> (×${comboMult().toFixed(1)} Energy, max ×3)</div><div>One hit per crossing. A miss resets your streak.</div>`;
 }
 function renderDisc(){}
@@ -1618,7 +1621,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.27';
+const GAME_VERSION='1.0.28';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

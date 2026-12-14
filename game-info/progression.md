@@ -1,6 +1,6 @@
 # Progression and formulas
 
-Generated from the game code (version 1.0.27).
+Generated from the game code (version 1.0.28).
 
 ## Particles
 - Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).
@@ -31,4 +31,6 @@ Generated from the game code (version 1.0.27).
 ## Particle Accelerator (leveling)
 - Click as the beams meet: Perfect = 2 Energy, Good = 1. Each hit in a row adds +10% Energy, up to ×3; a miss resets the streak.
 - Energy for the next level = 10 × 1.35 ^ level. Each level gives +5% particle gain, permanently.
+- Level 10: ×2 particle spawn rate.
+- Level 15: ×2 atom gain, and every level (including earlier ones) gives +10% particle gain instead of +5%.
 - Example: level 1 needs 10 total Energy, level 5 needs 98 total Energy, level 10 needs 541 total Energy, level 20 needs 11.51K total Energy, level 30 needs 232K total Energy.
