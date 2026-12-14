@@ -1,0 +1,34 @@
+# Progression and formulas
+
+Generated from the game code (version 1.0.4).
+
+## Particles
+- Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).
+- Particles last 7 seconds before fading. At most 160 are on screen; extra spawns still pay out through the collector.
+- Golden particles: 1% chance each (after your first atom), worth ×10.
+- Particle Collector: 0.5 grabs per second per level.
+- Gain Multiplier: ×2 per level. Spawn Rate Multiplier: ×1.25 per level.
+
+## Atoms (first reset)
+- Unlocks at 10.00K particles.
+- Atoms from a reset = (particles ÷ 10.00K) ^ 0.5, times Atomic Yield and milestone bonuses, rounded down to 0.1.
+- Example without bonuses: 10.00K → 1, 40.00K → 2, 1.00M → 10, 100M → 100, 10.00B → 1000.
+- Atom resets are held at 1.00M atoms until your first molecule, then at 5.00B until Milestone 2.
+- Resets particles and particle upgrades.
+
+## Molecules (second reset)
+- Needs 1.00M atoms (owned plus what your atom reset would give).
+- Your first molecule is always exactly 1.
+- After that: molecules = (atoms ÷ 1.00M) ^ 1/3, rounded down to 0.1. Example: 1.00M → 1, 8.00M → 2, 35.00M → 3.2, 1.00B → 10.
+- Resets particles, atoms, and all particle and atom upgrades.
+
+## Milestones
+| # | Name | Cost | Rewards |
+|---|---|---|---|
+| 1 | First Molecule | Free with your first molecule | ×2 particle gain; ×1.5 particle spawn rate; ×1.5 atom gain; ×1.25 collector speed; +5 max level on every capped upgrade |
+| 2 | Molecular Momentum | 20 molecules | ×5 particle gain; +10 max level on every capped atom upgrade; Start every run with Atomic Collection level 1; Free Keep Collector, kept through molecule resets; Removes the 5B atom reset cap; Unlocks the Particle Accelerator |
+
+## Particle Accelerator (leveling)
+- Click as the beams meet: Perfect = 2 Energy, Good = 1. Each hit in a row adds +10% Energy, up to ×3; a miss resets the streak.
+- Energy for the next level = 10 × 1.35 ^ level. Each level gives +5% particle gain, permanently.
+- Example: level 1 needs 10 total Energy, level 5 needs 98 total Energy, level 10 needs 541 total Energy, level 20 needs 11.51K total Energy, level 30 needs 232K total Energy.

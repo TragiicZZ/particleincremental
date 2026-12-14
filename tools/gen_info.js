@@ -1,0 +1,60 @@
+// Builds the game-info/ pages from the game's own code (beta/index.html, the newest version).
+// Run: node tools/gen_info.js   (GitHub runs this automatically whenever the game changes)
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(ROOT, 'beta', 'index.html'), 'utf8');
+const js = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1];
+const num = name => { const m = js.match(new RegExp('[\\s,]' + name + '\\s*=\\s*([0-9.e+*/() -]+)[,;]')); return m && /^[0-9.e+*\/() -]+$/.test(m[1]) ? Function('return ' + m[1])() : null; };
+function block(start) { // the [...] that follows `start`
+  let i = js.indexOf(start); if (i < 0) throw new Error('not found: ' + start);
+  i = js.indexOf('[', i); let d = 0, j = i;
+  for (; j < js.length; j++) { if (js[j] === '[') d++; else if (js[j] === ']' && --d === 0) break; }
+  return js.slice(i, j + 1);
+}
+// eff functions are never called here, so the names they use do not need to exist
+const UP = new Function('return ' + block('const UP='))();
+const MS = new Function('return ' + block('const MS='))();
+const C = {}; for (const n of ['BASE_EVERY','GOLD_CHANCE','GOLD_MULT','AUTO','GMULT','SMULT','ATOM_AT','ATOM_POW','MOL_NEED','MOL_POW','LVL_BONUS','OVERCAP','MOL_AT','ATOM_CAP2']) C[n] = num(n);
+const ver = (js.match(/const GAME_VERSION='([^']+)'/) || [])[1];
+const LIFE = (js.match(/const life=\(\)=>(\d+)/) || [])[1];
+
+const CUR = { p: 'Particles', a: 'Atoms', m: 'Molecules' };
+const curOf = u => u.cur || 'p';
+const extra = u => u.max === Infinity || u.max === 1 || u.cur === 'm' || u.cur === 'q' ? 0 : 5 + (u.cur === 'a' ? 10 : 0);
+const costAt = (u, l) => Math.floor(u.base * u.mult ** l * (u.max !== Infinity && l >= u.max ? C.OVERCAP ** (l - u.max + 1) : 1));
+const S = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+const short = n => { if (!isFinite(n)) return '∞'; if (n < 1000) return String(+n.toFixed(2)); const e = Math.floor(Math.log10(n) / 3); if (e >= S.length) return n.toExponential(2); const v = n / 1000 ** e; return (v >= 100 ? v.toFixed(0) : v.toFixed(2)) + S[e]; };
+const cell = t => String(t).replace(/\|/g, '/');
+const req = u => u.req ? `${UP.find(x => x.id === u.req.id).name} level ${u.req.lv}` : u.reqGem ? `Discover ${u.reqGem}` : 'From the start';
+const maxTxt = u => u.max === Infinity ? 'No cap' : extra(u) ? `${u.max} (${u.max + extra(u)} with milestones)` : String(u.max);
+
+let md = `# Upgrades\n\nGenerated from the game code (version ${ver}). Do not edit by hand; it updates itself.\n\n`;
+md += `**Cost of a level:** base × (cost growth ^ level owned). Levels above the original cap (unlocked by milestones) also cost ×${C.OVERCAP} more for each level over.\n\n`;
+let csv = 'currency,upgrade,description,base cost,cost growth per level,max level,max with milestones,unlocks\n';
+for (const k of ['p', 'a', 'm']) {
+  const list = UP.filter(u => curOf(u) === k);
+  md += `## ${CUR[k]} upgrades\n\n| Upgrade | What it does | First cost | Cost × per level | Max level | Unlocks |\n|---|---|---|---|---|---|\n`;
+  for (const u of list) {
+    md += `| **${cell(u.name)}** | ${cell(u.desc)} | ${short(u.base)} ${u.base === 1 ? CUR[k].toLowerCase().replace(/s$/, '') : CUR[k].toLowerCase()} | ×${u.mult} | ${maxTxt(u)} | ${req(u)} |\n`;
+    csv += [CUR[k], u.name, u.desc, u.base, u.mult, u.max === Infinity ? '' : u.max, u.max === Infinity ? '' : u.max + extra(u), req(u)].map(x => `"${String(x).replace(/"/g, '""')}"`).join(',') + '\n';
+  }
+  md += `\n### ${CUR[k]} upgrade costs by level\n\n`;
+  for (const u of list.filter(u => u.max !== 1)) {
+    const top = u.max === Infinity ? 30 : u.max + extra(u);
+    const levels = [...new Set([0, 1, 2, 4, 9, 14, 19, 24, 29, 34, u.max - 1, u.max, top - 1].filter(l => l >= 0 && l < top))].sort((a, b) => a - b);
+    md += `**${u.name}**: ` + levels.map(l => `L${l + 1} ${short(costAt(u, l))}${u.max !== Infinity && l >= u.max ? ' (overcap)' : ''}`).join(' · ') + '\n\n';
+  }
+}
+fs.mkdirSync(path.join(ROOT, 'game-info'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'game-info', 'upgrades.md'), md);
+fs.writeFileSync(path.join(ROOT, 'game-info', 'upgrades.csv'), csv);
+
+let pr = `# Progression and formulas\n\nGenerated from the game code (version ${ver}).\n\n`;
+pr += `## Particles\n- Spawn rate at the start: ${short(1 / C.BASE_EVERY)} per second (More Particles adds +20% of that per level).\n- Particles last ${LIFE} seconds before fading. At most 160 are on screen; extra spawns still pay out through the collector.\n- Golden particles: ${C.GOLD_CHANCE * 100}% chance each (after your first atom), worth ×${C.GOLD_MULT}.\n- Particle Collector: ${C.AUTO} grabs per second per level.\n- Gain Multiplier: ×${C.GMULT} per level. Spawn Rate Multiplier: ×${C.SMULT} per level.\n\n`;
+pr += `## Atoms (first reset)\n- Unlocks at ${short(C.ATOM_AT)} particles.\n- Atoms from a reset = (particles ÷ ${short(C.ATOM_AT)}) ^ ${C.ATOM_POW}, times Atomic Yield and milestone bonuses, rounded down to 0.1.\n- Example without bonuses: ` + [1e4, 4e4, 1e6, 1e8, 1e10].map(p => `${short(p)} → ${(Math.floor((p / C.ATOM_AT) ** C.ATOM_POW * 10 + 1e-9) / 10)}`).join(', ') + `.\n- Atom resets are held at ${short(C.MOL_AT / 10)} atoms until your first molecule, then at ${short(C.ATOM_CAP2 / 10)} until Milestone 2.\n- Resets particles and particle upgrades.\n\n`;
+pr += `## Molecules (second reset)\n- Needs ${short(C.MOL_NEED / 10)} atoms (owned plus what your atom reset would give).\n- Your first molecule is always exactly 1.\n- After that: molecules = (atoms ÷ ${short(C.MOL_NEED / 10)}) ^ ${Math.abs(C.MOL_POW - 1 / 3) < 1e-9 ? '1/3' : +C.MOL_POW.toFixed(3)}, rounded down to 0.1. Example: ` + [1e6, 8e6, 3.5e7, 1e9].map(a => `${short(a)} → ${Math.floor((a / (C.MOL_NEED / 10)) ** C.MOL_POW * 10 + 1e-9) / 10}`).join(', ') + `.\n- Resets particles, atoms, and all particle and atom upgrades.\n\n`;
+pr += `## Milestones\n| # | Name | Cost | Rewards |\n|---|---|---|---|\n` + MS.map((m, i) => `| ${i + 1} | ${m.name} | ${i === 0 ? 'Free with your first molecule' : m.need + ' molecules'} | ${m.rewards.join('; ')} |`).join('\n') + '\n\n';
+pr += `## Particle Accelerator (leveling)\n- Click as the beams meet: Perfect = 2 Energy, Good = 1. Each hit in a row adds +10% Energy, up to ×3; a miss resets the streak.\n- Energy for the next level = 10 × 1.35 ^ level. Each level gives +${C.LVL_BONUS * 100}% particle gain, permanently.\n- Example: ` + [1, 5, 10, 20, 30].map(L => { let t = 0; for (let l = 0; l < L; l++) t += Math.floor(10 * 1.35 ** l); return `level ${L} needs ${short(t)} total Energy`; }).join(', ') + `.\n`;
+fs.writeFileSync(path.join(ROOT, 'game-info', 'progression.md'), pr);
+fs.writeFileSync(path.join(ROOT, 'game-info', 'README.md'), `# Game Info (for the developer)\n\nEverything here is generated from the game code and updates itself whenever the game changes.\n\n- [upgrades.md](upgrades.md): every upgrade with its cost, cost growth, caps and a cost table by level\n- [upgrades.csv](upgrades.csv): the same upgrades as a spreadsheet\n- [progression.md](progression.md): spawn rates, reset formulas, milestones and accelerator leveling\n\nSource: the beta (newest) version, ${ver}.\n`);
+console.log('game-info written for version', ver);

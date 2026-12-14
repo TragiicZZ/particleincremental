@@ -1,0 +1,24 @@
+# Keeps game-info/ in step with the game: regenerates it whenever the game changes.
+name: Update game info
+on:
+  push:
+    branches: [main]
+    paths: ['beta/index.html', 'play/index.html', 'tools/gen_info.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/gen_info.js
+      - name: Commit if anything changed
+        run: |
+          git config user.name "TragiicZZ"
+          git config user.email "369010495+TragiicZZ@users.noreply.github.com"
+          git add game-info
+          git diff --cached --quiet || (git commit -m "Update game info" && git push)

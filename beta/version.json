@@ -1,6 +1,14 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "notes": [
+    {
+      "version": "1.0.4",
+      "date": "December 14, 2026",
+      "changes": [
+        "Save codes: Export Save Code gives you a short code to copy, and Import Save Code loads one. No files needed.",
+        "Codes can be pasted into any slot, and the game asks before replacing a save."
+      ]
+    },
     {
       "version": "1.0.3",
       "date": "December 14, 2026",

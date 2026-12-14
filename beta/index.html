@@ -104,8 +104,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
       <button class="btn icon" id="backBtn" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="slots" id="slotList"></div>
-    <button class="btn" id="impSlotBtn" style="width:100%;margin-top:12px"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save File</button>
-    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <button class="btn" id="impSlotBtn" style="width:100%;margin-top:12px"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save Code</button>
   </div>
 </section>
 
@@ -128,7 +127,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
       <button class="btn primary" id="resumeBtn"><svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>Resume</button>
       <button class="btn" id="saveBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>Save Game</button>
       <button class="btn" id="quitBtn"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Save and Quit to Title</button>
-      <div class="row" style="gap:10px"><button class="btn" id="expBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Export Save</button><button class="btn" id="impBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save</button></div>
+      <div class="row" style="gap:10px"><button class="btn" id="expBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Export Save Code</button><button class="btn" id="impBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save Code</button></div>
     </div>
   </div>
 </section>
@@ -484,6 +483,8 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
 <style>
 #updBar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:16px;background:rgba(14,16,42,.95);border:1px solid var(--accent);box-shadow:0 10px 40px -10px rgba(0,0,0,.8);font-size:15px;animation:rise .3s ease}
 #updBar b{color:var(--accent)}
+#codeText{width:100%;height:150px;resize:vertical;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;word-break:break-all}
+#codeText:focus-visible{outline:2px solid var(--accent)}
 #wnList{max-height:60vh;overflow-y:auto}
 #wnList section+section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 #wnList h3{margin:0 0 8px;font:600 17px "Space Grotesk",sans-serif;color:var(--accent)}
@@ -498,6 +499,14 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
   <div class="panel" role="dialog" aria-labelledby="wnTitle" style="width:min(480px,100%)">
     <div class="phead"><h2 id="wnTitle">What's New</h2><button class="btn icon" id="wnClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="wnList"></div>
+  </div>
+</section>
+<section id="codeBox" class="screen overlay hide" style="z-index:5">
+  <div class="panel" role="dialog" aria-labelledby="codeTitle" style="width:min(520px,100%)">
+    <div class="phead"><div><h2 id="codeTitle">Save Code</h2><p class="sub" id="codeSub"></p></div><button class="btn icon" id="codeClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <textarea id="codeText" spellcheck="false" aria-label="Save code"></textarea>
+    <p class="note" id="codeMsg" style="margin:8px 0 0;min-height:20px"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="codeCancel">Close</button><button class="btn primary" id="codeGo"></button></div>
   </div>
 </section>
 <div id="toast" role="status"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
@@ -931,33 +940,59 @@ $('resumeBtn').onclick=()=>{mode='play';show(null)};
 $('saveBtn').onclick=()=>{save();$('pauseSub').textContent=`Slot ${slot+1} · Saved just now`};
 $('quitBtn').onclick=toTitle;
 /* ---------- Save files: export and import ---------- */
-function exportSave(){
-  save(true);
-  const data={game:'particle-incremental',version:GAME_VERSION,exported:new Date().toISOString(),save:saves[slot]};
-  const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-  a.download=`particle-incremental-save-${day}.json`;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  toast('Save file exported');
+// Save codes: the save is compressed and turned into text you can copy, paste and send to anyone
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t+'='.repeat((4-t.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+async function makeCode(obj){
+  const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window)return 'PI1-'+b64(await pipe(raw,new CompressionStream('deflate-raw')));
+  return 'PI0-'+b64(raw);
 }
-let impTarget=-1; // slot to import into
-function pickImport(target){impTarget=target;$('impFile').value='';$('impFile').click()}
-$('impFile').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  let data;try{data=JSON.parse(await f.text())}catch(err){toast('That file is not a Particle Incremental save');return}
-  if(!data||data.game!=='particle-incremental'||!data.save||typeof data.save.count!=='number'){toast('That file is not a Particle Incremental save');return}
-  const i=impTarget;
-  const go=()=>{saves[i]={...data.save,saved:Date.now()};writeSaves();startGame(i,false);toast(`Save imported into Slot ${i+1}`)};
-  if(saves[i])ask(`Replace Slot ${i+1}?`,'Importing this file replaces the progress in this slot. Export it first if you want to keep it.','Replace Save',go);
+async function readCode(code){
+  code=String(code).replace(/\s+/g,'');
+  const m=code.match(/^PI([01])-([A-Za-z0-9_-]+)$/);if(!m)throw 0;
+  let bytes=unb64(m[2]);if(m[1]==='1')bytes=await pipe(bytes,new DecompressionStream('deflate-raw'));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+let codeMode='',impTarget=-1;
+function openCode(mode,title,sub,go){
+  codeMode=mode;$('codeTitle').textContent=title;$('codeSub').textContent=sub;$('codeGo').textContent=go;$('codeMsg').textContent='';
+  $('codeText').readOnly=mode==='export';$('codeBox').classList.remove('hide');
+}
+const closeCode=()=>$('codeBox').classList.add('hide');
+async function exportSave(){
+  save(true);
+  const code=await makeCode({game:'particle-incremental',version:GAME_VERSION,exported:Date.now(),save:saves[slot]});
+  $('codeText').value=code;
+  openCode('export','Export Save Code',`Slot ${slot+1}. Copy this code to back up your save or send it to a friend.`,'Copy Code');
+  $('codeText').focus();$('codeText').select();
+}
+function pickImport(target){
+  impTarget=target;$('codeText').value='';
+  openCode('import','Import Save Code',`Paste a save code to load it into Slot ${target+1}.`,'Import');
+  $('codeText').focus();
+}
+$('codeGo').onclick=async()=>{
+  if(codeMode==='export'){
+    try{await navigator.clipboard.writeText($('codeText').value);$('codeMsg').textContent='Copied to your clipboard.'}
+    catch(e){$('codeText').select();$('codeMsg').textContent='Press Ctrl+C to copy the selected code.'}
+    return;
+  }
+  let data;try{data=await readCode($('codeText').value)}catch(e){$('codeMsg').textContent="That code doesn't look right. Check that you copied all of it."; return}
+  if(!data||data.game!=='particle-incremental'||!data.save||typeof data.save.count!=='number'){$('codeMsg').textContent='That is not a Particle Incremental save code.';return}
+  const i=impTarget,go=()=>{saves[i]={...data.save,saved:Date.now()};writeSaves();closeCode();startGame(i,false);toast(`Save code loaded into Slot ${i+1}`)};
+  if(saves[i])ask(`Replace Slot ${i+1}?`,'Loading this code replaces the progress in this slot. Export it first if you want to keep it.','Replace Save',go);
   else go();
 };
+$('codeClose').onclick=closeCode;$('codeCancel').onclick=closeCode;
 $('expBtn').onclick=exportSave;
 $('impBtn').onclick=()=>pickImport(slot);
 $('impSlotBtn').onclick=()=>{const e=saves.findIndex(x=>!x);pickImport(e>=0?e:Math.max(0,lastSlot()))};
 addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
-  if(!$('confirm').classList.contains('hide'))closeAsk();
+  if(!$('codeBox').classList.contains('hide'))closeCode();
+  else if(!$('confirm').classList.contains('hide'))closeAsk();
   else if(mode==='play')pause();
   else if(mode==='paused')$('resumeBtn').click();
   else if(!$('slotsScreen').classList.contains('hide'))show('title');
@@ -1433,7 +1468,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.3';
+const GAME_VERSION='1.0.4';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
