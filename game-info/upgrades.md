@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.33). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.34). Do not edit by hand; it updates itself.
 
 ## How costs work
 
@@ -404,6 +404,7 @@ Normal levels cost **×3** the previous one. Levels 11-25 are overcap: each cost
 | **Energy Catalyst** | Multiplies the Energy you gain in the Particle Accelerator: ×3 at level 1, ×6 at level 2. Level 2 unlocks with Milestone 3. Stacks with Energy Surge. | 100 molecules | ×10 | 2 | Milestone 2 |
 | **Passive Atoms** | Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level. | 500 molecules | ×2.5 | 10 | From the start |
 | **Auto-Buy Atom Upgrades** | Automatically buys atom upgrades, cheapest first. | 1.00K molecules | ×1 | 1 | From the start |
+| **Unlock Matter** | Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 50% a minute. | 1.00K molecules | ×1 | 1 | From the start |
 
 ### Molecules upgrade costs by level
 

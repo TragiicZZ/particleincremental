@@ -1,6 +1,15 @@
 {
-  "version": "1.0.33",
+  "version": "1.0.34",
   "notes": [
+    {
+      "version": "1.0.34",
+      "date": "December 14, 2026",
+      "changes": [
+        "New: Matter! Buy Unlock Matter in the molecule upgrades (1,000 molecules) to play a new cutscene and open the Matter tab.",
+        "Feed molecules into the Matter core (10%, 50% or all of them). Every 1,000 fed adds 1% of a Matter per minute, up to 50% a minute for now.",
+        "Matter keeps forming on its own, even while minimized, and what you fed is kept through molecule resets. Matter upgrades are coming soon."
+      ]
+    },
     {
       "version": "1.0.33",
       "date": "December 14, 2026",

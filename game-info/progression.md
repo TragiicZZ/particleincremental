@@ -1,6 +1,6 @@
 # Progression and formulas
 
-Generated from the game code (version 1.0.33).
+Generated from the game code (version 1.0.34).
 
 ## Particles
 - Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).
@@ -28,6 +28,11 @@ Generated from the game code (version 1.0.33).
 | 1 | First Molecule | Free with your first molecule | ×2 particle gain; ×1.5 particle spawn rate; ×1.5 atom gain; ×1.25 collector speed; +5 max level on every capped upgrade |
 | 2 | Molecular Momentum | 20 molecules earned in total (nothing is spent) | ×5 particle gain; +10 max level on capped atom upgrades (+5 for Atomic Collection and Atomic Collection Speed); Start every run with Atomic Collection level 1; Free Keep Collector, kept through molecule resets; Removes the 5B atom reset cap; Unlocks the Particle Accelerator |
 | 3 | Molecular Mastery | 1000 molecules earned in total (nothing is spent) | ×2 Energy gain in the Particle Accelerator; ×2 atom gain; Particle upgrades no longer spend particles (you still need enough to buy them); +5 max level on Spawn Rate Multiplier |
+
+## Matter (molecule upgrade: Unlock Matter, 1,000 molecules)
+- Feed molecules into the core; they are used up.
+- Matter per minute = 1% for every 1,000 molecules fed, up to 50% a minute (50,000 fed).
+- What you fed is kept through molecule resets, and Matter keeps forming while minimized.
 
 ## Particle Accelerator (leveling)
 - Click as the beams meet: Perfect = 2 Energy, Good = 1. Each hit in a row adds +10% Energy, up to ×3; a miss resets the streak.
