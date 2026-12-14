@@ -1,0 +1,43 @@
+# Builds the Windows app on GitHub's Windows machines and publishes it to Releases.
+# Runs when a tag like app-v1.0.0 is pushed, or by hand from the Actions tab.
+name: Build Windows app
+on:
+  push:
+    tags: ['app-v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bundle an offline copy of the game
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force app/offline | Out-Null
+          Copy-Item play/index.html, play/version.json, play/icon-192.png, play/icon-512.png app/offline/
+      - name: Install
+        working-directory: app
+        run: npm install
+      - name: Build
+        working-directory: app
+        run: npx electron-builder --win --x64 --publish never
+      - name: Zip the game folder
+        working-directory: app/dist
+        shell: pwsh
+        run: |
+          Rename-Item win-unpacked "Particle Incremental"
+          Compress-Archive -Path "Particle Incremental" -DestinationPath Particle-Incremental-Windows.zip
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('app-build-{0}', github.run_number) }}
+          name: Particle Incremental for Windows
+          make_latest: true
+          files: |
+            app/dist/Particle-Incremental-Windows.zip
+            app/dist/Particle-Incremental-Setup.exe

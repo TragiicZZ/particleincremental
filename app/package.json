@@ -1,0 +1,39 @@
+{
+  "name": "particle-incremental",
+  "productName": "Particle Incremental",
+  "version": "1.0.0",
+  "description": "Particle Incremental, an idle game",
+  "main": "main.js",
+  "author": "TragiicZZ",
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "io.github.tragiiczz.particleincremental",
+    "productName": "Particle Incremental",
+    "files": [
+      "main.js",
+      "offline/**"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        "dir",
+        "nsis"
+      ],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Particle Incremental",
+      "artifactName": "Particle-Incremental-Setup.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
