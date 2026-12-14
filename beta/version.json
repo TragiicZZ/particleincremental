@@ -1,7 +1,6 @@
 {
-  "version": "1.0.12",
+  "version": "1.0.13",
   "notes": [
-    "Big smoothness fix: the Upgrades panel no longer rewrites every button ten times a second when nothing changed, which was making the whole page redo its layout and causing stutters.",
-    "The glowing Reset for Atoms button now pulses without repainting itself every frame. It looks the same."
+    "Testers: new Performance test section in the admin menu (World tab). It shows real fps, how long the game's code takes per frame, and which graphics device is drawing the game, with switches to turn panel blur and effects off to find what is slowing things down."
   ]
 }
