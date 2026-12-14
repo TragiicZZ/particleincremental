@@ -403,7 +403,8 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
   .ms .msbuy{margin-top:12px}
   .ms ul{margin:0;padding:0 0 0 18px;font-size:14px;color:#c9e6de;display:flex;flex-direction:column;gap:3px}
   .ms.soon{border-style:dashed;opacity:.6;text-align:center;font-size:14px;color:#a9cfc4}
-  @media(min-width:760px){#molView{padding-right:362px}#molPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
+  @media(min-width:760px) and (max-width:1199px){#molView{padding-right:362px}}
+  @media(min-width:760px){#molPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
   @media(min-width:760px){#accView{padding-right:362px}#accPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
   @media(max-width:759px){#molView .card{display:none}#molPanel{left:0;right:0;bottom:0;max-height:52vh;border-radius:22px 22px 0 0;border-bottom:0}}
   @media(max-width:759px){#accView .card{display:none}#accPanel{left:0;right:0;bottom:0;max-height:52vh;border-radius:22px 22px 0 0;border-bottom:0}}
@@ -1473,7 +1474,7 @@ function drawAtomBall(x,y,r,hue,light){
 }
 function drawMolecule(t,s,bondK=1){
   const inView=view==='m'&&mode==='play',wide=W>=760;
-  const cx=inView&&wide?(W-346)/2:W/2,cy=inView?(wide?H*.42:H*.27):H*.42,size=Math.min(inView&&wide?W-362:W,inView&&!wide?H*.5:H)*.2*s;
+  const cx=inView&&wide&&W<1200?(W-346)/2:W/2,cy=inView?(wide?H*.42:H*.27):H*.42,size=Math.min(inView&&wide?W-362:W,inView&&!wide?H*.5:H)*.2*s;
   const P=molPoints(t,size),c=P[0];
   // bonds
   ctx.lineCap='round';
@@ -1596,7 +1597,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.15';
+const GAME_VERSION='1.0.16';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

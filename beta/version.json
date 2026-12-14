@@ -1,6 +1,6 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.16",
   "notes": [
-    "Fixed the hint under the Reset for Atoms button (like \"Maximum reached. Press to unlock Molecules!\") spilling out of the button. Long hints now wrap onto a second line inside it."
+    "The molecule and the molecule count card are now centered on the Molecules screen, lined up with the particle counter at the top."
   ]
 }
