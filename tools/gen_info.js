@@ -51,7 +51,7 @@ for (const k of ['p', 'a', 'm']) {
   md += `\n### ${CUR[k]} upgrade costs by level\n\n`;
   for (const u of list.filter(u => u.max !== 1)) {
     const top = u.max === Infinity ? 50 : u.max + extra(u);
-    const show = [...new Set([...Array(Math.min(10, top)).keys(), ...Array.from({ length: Math.ceil(top / 5) }, (_, i) => i * 5 + 4), u.max === Infinity ? -1 : u.max - 1, u.max === Infinity ? -1 : u.max, top - 1].filter(l => l >= 0 && l < top))].sort((a, b) => a - b);
+    const show = [...Array(top).keys()]; // every level
     let total = 0, rows = [];
     for (let l = 0; l < top; l++) {
       const c = costAt(u, l); total += c; if (!show.includes(l)) continue;
