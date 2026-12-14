@@ -103,6 +103,8 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
       <button class="btn icon" id="backBtn" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="slots" id="slotList"></div>
+    <button class="btn" id="impSlotBtn" style="width:100%;margin-top:12px"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save File</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
   </div>
 </section>
 
@@ -125,6 +127,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
       <button class="btn primary" id="resumeBtn"><svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>Resume</button>
       <button class="btn" id="saveBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>Save Game</button>
       <button class="btn" id="quitBtn"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Save and Quit to Title</button>
+      <div class="row" style="gap:10px"><button class="btn" id="expBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Export Save</button><button class="btn" id="impBtn" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import Save</button></div>
     </div>
   </div>
 </section>
@@ -860,6 +863,31 @@ addEventListener('keydown',e=>{if(DEV&&e.key==='`'&&mode==='play'&&e.target.tagN
 $('resumeBtn').onclick=()=>{mode='play';show(null)};
 $('saveBtn').onclick=()=>{save();$('pauseSub').textContent=`Slot ${slot+1} · Saved just now`};
 $('quitBtn').onclick=toTitle;
+/* ---------- Save files: export and import ---------- */
+function exportSave(){
+  save(true);
+  const data={game:'particle-incremental',version:GAME_VERSION,exported:new Date().toISOString(),save:saves[slot]};
+  const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download=`particle-incremental-save-${day}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('Save file exported');
+}
+let impTarget=-1; // slot to import into
+function pickImport(target){impTarget=target;$('impFile').value='';$('impFile').click()}
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(err){toast('That file is not a Particle Incremental save');return}
+  if(!data||data.game!=='particle-incremental'||!data.save||typeof data.save.count!=='number'){toast('That file is not a Particle Incremental save');return}
+  const i=impTarget;
+  const go=()=>{saves[i]={...data.save,saved:Date.now()};writeSaves();startGame(i,false);toast(`Save imported into Slot ${i+1}`)};
+  if(saves[i])ask(`Replace Slot ${i+1}?`,'Importing this file replaces the progress in this slot. Export it first if you want to keep it.','Replace Save',go);
+  else go();
+};
+$('expBtn').onclick=exportSave;
+$('impBtn').onclick=()=>pickImport(slot);
+$('impSlotBtn').onclick=()=>{const e=saves.findIndex(x=>!x);pickImport(e>=0?e:Math.max(0,lastSlot()))};
 addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(!$('confirm').classList.contains('hide'))closeAsk();
@@ -1338,7 +1366,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.0';
+const GAME_VERSION='1.0.1';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
@@ -1367,7 +1395,16 @@ async function checkUpdate(){
   if(seen&&newer(GAME_VERSION,seen))showNotes(`What's New in ${GAME_VERSION}`,seen,GAME_VERSION);
   try{localStorage.setItem('pidle.seenVersion',GAME_VERSION)}catch(e){}
 })();
-$('updBtn').onclick=()=>{if(mode!=='title')save(true);location.reload()};
+// Update Now: fetch the newest game into the offline cache, then reload into it
+$('updBtn').onclick=async()=>{
+  if(mode!=='title')save(true);
+  $('updBtn').textContent='Updating…';
+  try{
+    const fresh=await fetch(location.pathname,{cache:'no-store'});
+    if(fresh.ok&&'caches' in window){const c=await caches.open('particle-incremental-game');await c.put(location.pathname,fresh.clone());await c.put(new URL('index.html',location.href).pathname,fresh)}
+  }catch(e){}
+  location.reload();
+};
 $('updLater').onclick=()=>$('updBar').classList.add('hide');
 $('updNotes').onclick=()=>showNotes(`Coming in ${latest}`,GAME_VERSION,latest);
 $('wnClose').onclick=()=>$('whatsNew').classList.add('hide');

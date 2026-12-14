@@ -1,6 +1,14 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "notes": [
+    {
+      "version": "1.0.1",
+      "date": "December 14, 2026",
+      "changes": [
+        "New: Export Save and Import Save in the pause menu, and Import Save File on the Load Game screen. Send your save to a friend or keep a backup.",
+        "The game now opens instantly with the version you have, then offers updates with an Update Now button."
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "December 14, 2026",
