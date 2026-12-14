@@ -1,6 +1,14 @@
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "notes": [
+    {
+      "version": "1.0.5",
+      "date": "December 14, 2026",
+      "changes": [
+        "The game now keeps running while minimized or covered by other windows: your collector, spawns, auto-buyers and passive atoms keep going.",
+        "Coming back after a long time adds what you earned while away, with a short summary."
+      ]
+    },
     {
       "version": "1.0.4",
       "date": "December 14, 2026",
