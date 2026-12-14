@@ -1,6 +1,13 @@
 {
-  "version": "1.0.25",
+  "version": "1.0.26",
   "notes": [
+    {
+      "version": "1.0.26",
+      "date": "December 14, 2026",
+      "changes": [
+        "New Accelerator reward: reaching level 10 doubles your particle spawn rate. It is permanent like other levels, and shown in the Accelerator panel."
+      ]
+    },
     {
       "version": "1.0.25",
       "date": "December 14, 2026",

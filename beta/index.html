@@ -426,7 +426,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
         <div class="odds" id="accInfo"></div>
         <button class="btn acc mbtn" id="collideBtn">Collide</button>
         <p class="last" id="accLast"></p>
-        <div class="odds"><div>Level bonus right now: <b id="accBonus">+0% particle gain</b></div><div>Levels are permanent and survive every reset.</div></div>
+        <div class="odds"><div>Level bonus right now: <b id="accBonus">+0% particle gain</b></div><div id="accL10"></div><div>Levels are permanent and survive every reset.</div></div>
       </div>
     </aside>
   </section>
@@ -633,7 +633,7 @@ const nextMolAt=g=>Math.ceil(((g+1)/10-1e-9)**(1/MOL_POW)*MOL_NEED/10); // atoms
 const nextAtomAt=g=>Math.max(ATOM_AT,Math.ceil(((g+1)/10/atomMult()-1e-9)**(1/ATOM_POW)*ATOM_AT)); // particles needed for the next 0.1
 const fa=t=>{const v=t/10;return v>=1e9?fmtC(v):v>=1e5?fmt(v):v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})};
 const atomsOn=()=>resets>0||atomsT>0;
-const rateAt=(l=lv.more,m=lv.smult,a=lv.a_spawn||0)=>(1+0.2*l)/BASE_EVERY*spawnMult(m)*1.25**a*(ms(0)?1.5:1); // particles per second
+const rateAt=(l=lv.more,m=lv.smult,a=lv.a_spawn||0)=>(1+0.2*l)/BASE_EVERY*spawnMult(m)*1.25**a*(ms(0)?1.5:1)*(acc.lvl>=10?2:1); // particles per second (Accelerator level 10: x2)
 const xf=n=>'×'+(n<100?n.toFixed(2).replace(/\.?0+$/,''):fmt(n));
 /* Costs: cheap linear upgrades first, then pricier multipliers that unlock once the basics are built up. */
 const UP=[
@@ -1383,8 +1383,9 @@ const comboMult=()=>Math.min(3,1+.1*combo);
 const xpMult=()=>1+.5*(lv.a_xp||0); // Energy Surge (atom upgrade)
 const pct=p=>p>=.1?(p*100).toFixed(0)+'%':p>=.01?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
 function gainEnergy(e){
-  acc.energy+=e;let ups=0;
+  acc.energy+=e;let ups=0;const was=acc.lvl;
   while(acc.energy>=needFor(acc.lvl)){acc.energy-=needFor(acc.lvl);acc.lvl++;ups++}
+  if(was<10&&acc.lvl>=10){toast('Accelerator level 10: ×2 particle spawn rate!');renderShop()}
   if(ups){flash=.8;const L=accLayout();for(let i=texts.length-1;i>=0;i--)if(texts[i].lvl)texts.splice(i,1);
     texts.push({x:L.cx,y:L.cy+L.R*.42+52,life:2.4,t:`Level ${acc.lvl}!`,big:true,c:'#ffe3a3',lvl:true});
     for(let i=0;i<70&&pops.length<CAP.pops+80;i++){const a=Math.random()*Math.PI*2,sp=120+Math.random()*300;pops.push({x:L.cx,y:L.cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,hue:i%2?200:45})}
@@ -1430,6 +1431,7 @@ function updateAcc(){
   $('accBar').style.width=Math.min(100,acc.energy/need*100)+'%';
   $('accNext').textContent=`Next level: +${Math.round(LVL_BONUS*100)}% particle gain`;
   $('accBonus').textContent=`+${Math.round(LVL_BONUS*acc.lvl*100)}% particle gain`;
+  $('accL10').innerHTML=acc.lvl>=10?'Level 10 reward: <b>×2 particle spawn rate</b> (active)':'Level 10 reward: <b>×2 particle spawn rate</b>';
   $('accInfo').innerHTML=`<div>Perfect hit: <b>${fmtG(2*xpMult())} Energy</b> · Good hit: <b>${fmtG(xpMult())} Energy</b>${xpMult()>1?` (Energy Surge ×${fmtG(xpMult())})`:''}</div><div>Streak: <b>${combo}</b> (×${comboMult().toFixed(1)} Energy, max ×3)</div><div>One hit per crossing. A miss resets your streak.</div>`;
 }
 function renderDisc(){}
@@ -1615,7 +1617,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.25';
+const GAME_VERSION='1.0.26';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
