@@ -1,6 +1,15 @@
 {
-  "version": "1.0.30",
+  "version": "1.0.31",
   "notes": [
+    {
+      "version": "1.0.31",
+      "date": "December 14, 2026",
+      "changes": [
+        "A molecule reset now also resets the Particle Accelerator (level and Energy). Atom resets still keep it.",
+        "Milestone 3 also gives +5 max level on Spawn Rate Multiplier.",
+        "The Accelerator panel shows every level reward you currently have, marked active, plus your next reward."
+      ]
+    },
     {
       "version": "1.0.30",
       "date": "December 14, 2026",

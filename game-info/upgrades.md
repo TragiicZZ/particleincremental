@@ -1,6 +1,6 @@
 # Upgrades
 
-Generated from the game code (version 1.0.30). Do not edit by hand; it updates itself.
+Generated from the game code (version 1.0.31). Do not edit by hand; it updates itself.
 
 ## How costs work
 
@@ -24,7 +24,7 @@ In each table, **× vs previous** shows the real jump between levels, so you can
 | **Particle Gain** | Each particle you collect is worth 1 more. | 10 particles | ×1.55 | No cap | From the start |
 | **More Particles** | Particles appear 20% more often. | 20 particles | ×1.7 | 30 (35 with milestones) | From the start |
 | **Gain Multiplier** | Doubles all particle gain. | 250 particles | ×6 | 20 (25 with milestones) | Particle Gain level 5 |
-| **Spawn Rate Multiplier** | Multiplies particle spawn rate by ×1.25. | 400 particles | ×5.5 | 10 (15 with milestones) | More Particles level 5 |
+| **Spawn Rate Multiplier** | Multiplies particle spawn rate by ×1.25. | 400 particles | ×5.5 | 10 (20 with milestones) | More Particles level 5 |
 | **Particle Collector** | Automatically collects 0.5 particles per second, starting with the oldest. | 1.00K particles | ×2.2 | 20 (25 with milestones) | From the start |
 
 ### Particles upgrade costs by level
@@ -158,7 +158,7 @@ Normal levels cost **×6** the previous one. Levels 21-25 are overcap: each cost
 | 25 | 37.91Sx | ×12 | overcap #5: extra ×32 | 41.35Sx |
 
 #### Spawn Rate Multiplier
-Normal levels cost **×5.5** the previous one. Levels 11-15 are overcap: each costs the previous × 5.5 × 2 = **×11**.
+Normal levels cost **×5.5** the previous one. Levels 11-20 are overcap: each costs the previous × 5.5 × 2 = **×11**.
 
 | Level | Cost | × vs previous | Overcap | Total spent to reach it |
 |---|---|---|---|---|
@@ -177,6 +177,11 @@ Normal levels cost **×5.5** the previous one. Levels 11-15 are overcap: each co
 | 13 | 2.45T | ×11 | overcap #3: extra ×8 | 2.70T |
 | 14 | 26.97T | ×11 | overcap #4: extra ×16 | 29.67T |
 | 15 | 297T | ×11 | overcap #5: extra ×32 | 326T |
+| 16 | 3.26Qa | ×11 | overcap #6: extra ×64 | 3.59Qa |
+| 17 | 35.90Qa | ×11 | overcap #7: extra ×128 | 39.49Qa |
+| 18 | 395Qa | ×11 | overcap #8: extra ×256 | 434Qa |
+| 19 | 4.34Qi | ×11 | overcap #9: extra ×512 | 4.78Qi |
+| 20 | 47.78Qi | ×11 | overcap #10: extra ×1024 | 52.56Qi |
 
 #### Particle Collector
 Normal levels cost **×2.2** the previous one. Levels 21-25 are overcap: each costs the previous × 2.2 × 2 = **×4.4**.

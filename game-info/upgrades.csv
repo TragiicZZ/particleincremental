@@ -2,7 +2,7 @@ currency,upgrade,description,base cost,cost growth per level,max level,max with 
 "Particles","Particle Gain","Each particle you collect is worth 1 more.","10","1.55","","","From the start"
 "Particles","More Particles","Particles appear 20% more often.","20","1.7","30","35","From the start"
 "Particles","Gain Multiplier","Doubles all particle gain.","250","6","20","25","Particle Gain level 5"
-"Particles","Spawn Rate Multiplier","Multiplies particle spawn rate by ×1.25.","400","5.5","10","15","More Particles level 5"
+"Particles","Spawn Rate Multiplier","Multiplies particle spawn rate by ×1.25.","400","5.5","10","20","More Particles level 5"
 "Particles","Particle Collector","Automatically collects 0.5 particles per second, starting with the oldest.","1000","2.2","20","25","From the start"
 "Atoms","Atomic Boost","Doubles all particle gain. Kept through resets.","1","3","10","25","From the start"
 "Atoms","Atomic Yield","Multiplies atoms gained from resets by ×1.5.","5","3","10","25","From the start"
