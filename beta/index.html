@@ -1089,7 +1089,7 @@ const beams=[],CAP={parts:160,pops:260,texts:36,beams:24,rings:40};
    Without this, the limit fills in a split second, everything after is skipped until the old ones fade,
    and then a new wave starts: that stop-start rhythm is what looked choppy. */
 const fxTok={b:0,t:0};
-function fxRefill(dt){fxTok.b=Math.min(fxTok.b+dt*CAP.beams/.45*.9,2);fxTok.t=Math.min(fxTok.t+dt*CAP.texts/.9*.9,2)}
+function fxRefill(dt){fxTok.b=Math.min(fxTok.b+dt*CAP.beams/.45*.9,6);fxTok.t=Math.min(fxTok.t+dt*CAP.texts/.9*.9,6)}
 let overflow=0;            // particles that spawned while the screen was full; the collector can still grab them
 let uiDirty=false,lastUI=0; // counter and shop refresh at most 10 times a second
 let earnAcc=0,earnT=0,rate=0;
@@ -1138,9 +1138,8 @@ function reward(p,auto,visual){
   if(big||!auto||(fxTok.t>=1&&texts.length<CAP.texts&&fxTok.t--))texts.push({x:p.x,y:p.y,life:big?1.6:.9,t:'+'+fmtG(g),big,c:gem?`hsl(${p.kind==='rainbow'?(time*200)%360:gem.hue},90%,75%)`:null});
 }
 // collector: grabs up to `want` particles in one pass, oldest first (the array is in spawn order)
-let visAcc=0; // how many grabs may still show a beam/number; refills at the old rate (6 per collector tick)
 function autoBatch(want){
-  let taken=0,vis=view==='p'&&!bgSim?Math.floor(visAcc):0;const vis0=vis;
+  let taken=0,vis=view==='p'&&!bgSim?6:0;
   // golden particles first (with Golden Collector), then the rest, oldest first
   const pass=ok=>{const keep=[];for(const p of parts){if(taken<want&&ok(p)&&p.age>.15){taken++;reward(p,true,vis-->0)}else keep.push(p)}parts.splice(0,parts.length,...keep)};
   if(GEMS.some(g=>gemAuto(g.id)))pass(p=>p.kind&&gemAuto(p.kind)); // gems whose next tier is discovered
@@ -1150,7 +1149,6 @@ function autoBatch(want){
     const v=Math.min(Math.floor(overflow),want-taken);overflow-=v;taken+=v;
     earn(gainPer()*v);dirty=true;uiDirty=true;
   }
-  visAcc-=Math.min(vis0,Math.max(0,vis0-Math.max(vis,0)));
   return taken;
 }
 cv.addEventListener('pointerdown',e=>collect(e.clientX,e.clientY));
@@ -1169,15 +1167,15 @@ function sprite(h){
 let last=performance.now(),time=0,autoT=0,bgSim=false,bgCatch=false;
 /* ---------- Progress while minimized or covered ----------
    The window's animation loop pauses when it is hidden, so time that passes without frames is simulated here. */
-/* Collector: it can take (grabs per second x particles per grab) particles each second.
-   That capacity is spent the moment particles are ready, instead of in bursts once per tick,
-   so beams and numbers flow evenly even when there are not enough particles to keep it busy. */
+/* Collector: each grab takes (1 + Atomic Collection) particles at once, so a multi-grab shows several beams together. */
 function collectStep(dt){
-  const per=1+(lv.a_collect||0),rate=lv.auto*AUTO*cSpeed();
-  autoT+=dt*rate*per;
-  visAcc=Math.min(visAcc+dt*rate*Math.min(per,6),6);
-  if(autoT>=1){const got=autoBatch(Math.floor(autoT));autoT-=got}
-  autoT=Math.min(autoT,per); // store at most one unused grab, so it never runs faster than its rate
+  autoT+=dt*lv.auto*AUTO*cSpeed();
+  const ticks=Math.floor(autoT);
+  if(ticks>0){
+    const per=1+(lv.a_collect||0),got=autoBatch(ticks*per);
+    autoT-=Math.ceil(got/per);   // only spend the grabs that were used
+    autoT=Math.min(autoT,1);      // store at most one unused grab, so it never runs faster than its rate
+  }
 }
 function bgStep(dt){ // one small step of the idle game, with no drawing
   spawnT+=dt;const every=1/rateAt(lv.more),n=Math.floor(spawnT/every);spawnT-=n*every;
@@ -1597,7 +1595,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.16';
+const GAME_VERSION='1.0.17';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.16",
+  "version": "1.0.17",
   "notes": [
-    "The molecule and the molecule count card are now centered on the Molecules screen, lined up with the particle counter at the top."
+    "Fixed Atomic Collection not showing: each collector grab takes all its particles at once again, so with 2 per grab you see two beams fire together (this broke in 1.0.11). Collection speed is unchanged."
   ]
 }
