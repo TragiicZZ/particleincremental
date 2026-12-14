@@ -201,10 +201,24 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
 #bar .grp .btn{background:rgba(12,14,40,.6)}
 #upBtn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 #adminBtn[aria-pressed=true]{border-color:var(--glow);color:var(--glow)}
-#admin{position:fixed;z-index:4;top:84px;left:16px;width:min(320px,calc(100% - 32px));max-height:calc(100% - 100px);display:flex;flex-direction:column;background:rgba(12,14,40,.9);border:1px solid var(--line2);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
+#admin{position:fixed;z-index:4;top:84px;left:16px;width:min(400px,calc(100% - 32px));max-height:calc(100% - 100px);display:flex;flex-direction:column;background:rgba(12,14,40,.9);border:1px solid var(--line2);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
 #admin .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 6px 18px}
 #admin h2{margin:0;font-size:20px;font-weight:600}#admin .shead p{margin:0;font-size:13px;color:var(--dim)}
 .abody{padding:4px 18px 18px;overflow-y:auto}
+.admtabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 14px 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.admtabs button{flex:1 1 auto;min-height:34px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--dim);font:600 13px Inter,sans-serif;cursor:pointer}
+.admtabs button[aria-selected=true]{background:rgba(143,216,255,.18);color:var(--ink)}
+.admtabs button:focus-visible{outline:2px solid var(--accent)}
+.ares{border:1px solid var(--line);border-radius:12px;padding:10px 10px 2px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.arh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim);margin-bottom:6px}
+.arh b{color:var(--ink);font:600 15px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.ain{flex:1;min-width:80px;height:40px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);font:16px Inter,sans-serif;padding:0 10px}
+.ain:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lvin{flex:0 0 64px;min-width:0;text-align:center}
+.aups .aup span{flex:1;font-size:14px;display:flex;flex-direction:column}.aups .aup small{color:var(--dim);font-size:12px}
+.anote{font-size:13px;color:var(--dim);margin:4px 0 8px}.anote b{color:var(--ink)}
+.achk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:34px}
+.achk input{width:18px;height:18px;accent-color:#7ee2a8}
 .abody h4{margin:14px 0 8px;font:600 14px Inter,sans-serif;color:var(--dim)}
 .agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
 .arow{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
@@ -241,26 +255,10 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
     </div>
   </div>
   <aside id="admin" class="hide" aria-label="Admin panel">
-    <div class="shead"><div><h2>Admin Panel</h2><p>Testing tools. Press ` to toggle.</p></div>
+    <div class="shead"><div><h2>Admin Panel</h2><p>Beta tools · press ` to open or close</p></div>
       <button class="btn icon" id="adminClose" aria-label="Close admin panel"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="abody">
-      <h4>Particles</h4>
-      <div class="agrid" id="addBtns"></div>
-      <div class="arow"><input id="amt" type="number" inputmode="numeric" min="0" placeholder="Amount" aria-label="Amount"><button class="btn sm" id="addAmt">Add</button><button class="btn sm" id="setAmt">Set</button></div>
-      <h4>Upgrades</h4>
-      <div id="adminUps"></div>
-      <div class="arow"><button class="btn sm" id="maxUps">Max All</button><button class="btn sm danger" id="resetUps">Reset All</button></div>
-      <h4>Atoms</h4>
-      <div class="arow"><button class="btn sm" id="addAtom1">+1 Atom</button><button class="btn sm" id="addAtom10">+10 Atoms</button><button class="btn sm" id="atoms1M">Atoms to 1M</button><button class="btn sm" id="setAtoms">Set Atoms to Amount</button><button class="btn sm" id="replayCine">Replay Intro</button></div>
-      <h4>Accelerator</h4>
-      <div class="arow"><button class="btn sm" id="addEnergy">+100 Energy</button><button class="btn sm" id="addLvl">+1 Level</button><button class="btn sm danger" id="lvlZero">Level to 0</button></div>
-      <h4>Molecules</h4>
-      <div class="arow"><button class="btn sm" id="maxAtomGain">Reach 1M Atom Reset</button><button class="btn sm" id="replayMol">Replay Intro</button><button class="btn sm danger" id="lockMol">Lock</button></div>
-      <div class="arow"><button class="btn sm" id="addMol">+1 Molecule</button><button class="btn sm" id="zeroMol">Molecules to 0</button></div>
-      <h4>World</h4>
-      <div class="arow"><button class="btn sm" id="burst">Spawn 20 Particles</button><button class="btn sm" id="goldP">Spawn Golden</button><button class="btn sm" id="clearP">Clear</button></div>
-      <div class="arow"><span class="alabel">Game Speed</span><div class="seg" id="speedSeg"></div></div>
-    </div>
+    <div class="admtabs" id="admTabs" role="tablist"></div>
+    <div class="abody" id="admBody"></div>
   </aside>
   <div id="hint"><span>Tap the particles before they fade away.</span></div>
   <style>
@@ -826,41 +824,108 @@ let speed=1;
 let DEV=true;try{if(location.hash==='#dev')localStorage.setItem('pidle.dev','1');if(location.hash==='#nodev')localStorage.removeItem('pidle.dev');DEV=localStorage.getItem('pidle.dev')==='1'}catch(e){}
 DEV=true; // beta: admin always on
 if(!DEV)$('adminBtn').classList.add('hide');
+let admTab='p';
 function setAdmin(o){$('admin').classList.toggle('hide',!o);$('adminBtn').setAttribute('aria-pressed',o);if(o)renderAdmin()}
 const adminOpen=()=>!$('admin').classList.contains('hide');
 $('adminBtn').onclick=()=>setAdmin(!adminOpen());
 $('adminClose').onclick=()=>setAdmin(false);
-function changed(){dirty=true;overflow=0;$('count').textContent=fmtC(count);renderShop();if(adminOpen())renderAdmin()}
-const ADDS=[100,1e3,1e5,1e7];
-$('addBtns').innerHTML=ADDS.map(n=>`<button class="btn sm" data-add="${n}">+${n>=1e6?n/1e6+'M':n>=1e3?n/1e3+'K':n}</button>`).join('');
-$('addBtns').onclick=e=>{const b=e.target.closest('[data-add]');if(b){count+=+b.dataset.add;changed();toast(`Added ${fmt(+b.dataset.add)} particles`)}};
-const amt=()=>Math.max(0,Math.floor(+$('amt').value||0));
-$('addAmt').onclick=()=>{count+=amt();changed()};
-$('setAmt').onclick=()=>{count=amt();changed()};
-function renderAdmin(){
-  $('adminUps').innerHTML=UP.map(u=>`<div class="aup"><span>${u.name}</span><button class="btn sm" data-lv="${u.id}" data-d="-1" aria-label="Lower ${u.name}">−</button><b>${lv[u.id]}</b><button class="btn sm" data-lv="${u.id}" data-d="1" aria-label="Raise ${u.name}">+</button></div>`).join('');
-  $('speedSeg').innerHTML=[1,2,5,10].map(x=>`<button data-sp="${x}" aria-pressed="${x===speed}">${x}×</button>`).join('');
+function changed(){dirty=true;overflow=0;$('count').textContent=fmtC(count);renderShop();updateAtoms();if(view!=='p')setView(view);updateAcc();if(adminOpen())renderAdmin()}
+// amounts: plain numbers, 1e30, or short forms like 5K, 2.5M, 3B, 1T, 4Qa, 2Qi, 1Sx, 1Sp, 1Oc, 1No, 1Dc
+const SUF={k:1e3,m:1e6,b:1e9,t:1e12,qa:1e15,qi:1e18,sx:1e21,sp:1e24,oc:1e27,no:1e30,dc:1e33};
+function parseAmt(t){
+  const m=String(t).trim().replace(/,/g,'').match(/^(\d*\.?\d+(?:e[+-]?\d+)?)\s*([a-z]*)$/i);
+  if(!m)return NaN;const k=m[2].toLowerCase();if(k&&!(k in SUF))return NaN;
+  return +m[1]*(k?SUF[k]:1);
 }
-$('adminUps').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;const u=UP.find(x=>x.id===b.dataset.lv);lv[u.id]=Math.max(0,Math.min(capOf(u)===Infinity?9999:capOf(u),lv[u.id]+ +b.dataset.d));changed()};
-$('maxUps').onclick=()=>{for(const u of UP)lv[u.id]=capOf(u)===Infinity?Math.max(lv[u.id],100):capOf(u);changed();toast('All upgrades maxed')};
-$('resetUps').onclick=()=>{for(const u of UP)lv[u.id]=0;changed();toast('Upgrades reset')};
-$('addAtom1').onclick=()=>{atomsT+=10;changed()};
-$('atoms1M').onclick=()=>{atomsT=1e7;changed();toast('Atoms set to 1,000,000')};
-$('setAtoms').onclick=()=>{atomsT=Math.round(Math.max(0,+$('amt').value||0)*10);changed();toast(`Atoms set to ${fa(atomsT)}`)};
-$('addAtom10').onclick=()=>{atomsT+=100;changed()};
-$('maxAtomGain').onclick=()=>{count=Math.max(count,Math.ceil((1e6/atomMult())**2*ATOM_AT));changed();toast('Atom reset is at the 1M maximum')};
-$('replayMol').onclick=()=>{setAdmin(false);startMolCine(true)};
-$('addEnergy').onclick=()=>{gainEnergy(100);updateAcc()};
-$('addLvl').onclick=()=>{acc.lvl++;dirty=true;changed();updateAcc()};
-$('lvlZero').onclick=()=>{acc.lvl=0;acc.energy=0;dirty=true;changed();updateAcc()};
-$('addMol').onclick=()=>{molT+=10;molTotT+=10;setView(view);changed()};
-$('zeroMol').onclick=()=>{molT=molTotT=0;setView(view);changed()};
-$('lockMol').onclick=()=>{molUnlocked=false;setView('p');changed();toast('Molecules locked')};
-$('replayCine').onclick=()=>{setAdmin(false);startCine(true)};
-$('burst').onclick=()=>{for(let i=0;i<20;i++)spawn()};
-$('goldP').onclick=()=>spawn(true);
-$('clearP').onclick=()=>{parts.length=0};
-$('speedSeg').onclick=e=>{const b=e.target.closest('[data-sp]');if(b){speed=+b.dataset.sp;renderAdmin()}};
+const RES={
+  count:{label:'Particles',get:()=>count,set:v=>{count=v}},
+  atoms:{label:'Atoms',get:()=>atomsT/10,set:v=>{atomsT=Math.round(v*10)},show:v=>fa(v*10)},
+  resets:{label:'Atom resets done',get:()=>resets,set:v=>{resets=Math.floor(v)}},
+  mol:{label:'Molecules to spend',get:()=>molT/10,set:v=>{molT=Math.round(v*10);molTotT=Math.max(molTotT,molT)},show:v=>fa(v*10)},
+  molTot:{label:'Molecules earned in total (milestones use this)',get:()=>molTotT/10,set:v=>{molTotT=Math.round(v*10)},show:v=>fa(v*10)},
+  lvl:{label:'Accelerator level',get:()=>acc.lvl,set:v=>{acc.lvl=Math.floor(v)}},
+  energy:{label:'Accelerator Energy (fills levels)',get:()=>acc.energy,set:v=>{acc.energy=0;gainEnergy(v)}},
+};
+const shown=k=>{const r=RES[k],v=r.get();return r.show?r.show(v):fmtC(v)};
+const resBox=k=>`<div class="ares"><div class="arh"><span>${RES[k].label}</span><b data-val="${k}">${shown(k)}</b></div>
+  <div class="arow"><input class="ain" id="in-${k}" inputmode="decimal" placeholder="Amount, e.g. 5M or 1e30" aria-label="${RES[k].label} amount">
+  <button class="btn sm" data-res="${k}" data-op="add">Add</button><button class="btn sm" data-res="${k}" data-op="sub">Remove</button><button class="btn sm" data-res="${k}" data-op="set">Set</button></div></div>`;
+const upBox=cur=>{const list=UP.filter(u=>curOf(u)===cur);return `<div class="aups">${list.map(u=>`<div class="aup">
+  <span>${u.name}<small>Lv ${lv[u.id]}${capOf(u)<Infinity?' / '+capOf(u):''}</small></span>
+  <button class="btn sm" data-lv="${u.id}" data-d="-1" aria-label="Lower ${u.name}">−</button>
+  <input class="ain lvin" id="lv-${u.id}" inputmode="numeric" value="${lv[u.id]}" aria-label="${u.name} level">
+  <button class="btn sm" data-lv="${u.id}" data-d="1" aria-label="Raise ${u.name}">+</button>
+  <button class="btn sm" data-lvset="${u.id}">Set</button></div>`).join('')}</div>
+  <div class="arow"><button class="btn sm" data-allmax="${cur}">Max All</button><button class="btn sm danger" data-allzero="${cur}">Reset All</button></div>`};
+const btn=(act,label,cls='')=>`<button class="btn sm ${cls}" data-act="${act}">${label}</button>`;
+const TABS=[['p','Particles'],['a','Atoms'],['m','Molecules'],['x','Accelerator'],['w','World'],['s','Save']];
+function renderAdmin(){
+  $('admTabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" role="tab" aria-selected="${k===admTab}">${n}</button>`).join('');
+  let h='';
+  if(admTab==='p')h=`<h4>Resources</h4>${resBox('count')}
+    <div class="arow">${btn('p10k','Reach 10K (first atom)')}${btn('p1m','Reach 1M atom reset')}</div>
+    <h4>Particle upgrades</h4>${upBox('p')}`;
+  if(admTab==='a')h=`<h4>Resources</h4>${resBox('atoms')}${resBox('resets')}
+    <p class="anote">Atom reset right now gives <b>${fa(atomGainT())}</b> atoms.</p>
+    <div class="arow">${btn('aReset','Atom reset now')}${btn('aIntro','Replay first-atom intro')}</div>
+    <h4>Atom upgrades</h4>${upBox('a')}`;
+  if(admTab==='m')h=`<h4>Resources</h4>${resBox('mol')}${resBox('molTot')}
+    <h4>Unlocks</h4>
+    <label class="achk"><input type="checkbox" data-chk="molUnlocked" ${molUnlocked?'checked':''}> Molecules unlocked</label>
+    <label class="achk"><input type="checkbox" disabled ${ms(0)?'checked':''}> Milestone 1 (automatic at 1 molecule earned)</label>
+    ${MS.slice(1).map((m,i)=>`<label class="achk"><input type="checkbox" data-ms="${i+1}" ${ms(i+1)?'checked':''}> Milestone ${i+2}: ${m.name}</label>`).join('')}
+    <p class="anote">Molecule reset right now gives <b>${fa(molGainT())}</b>.</p>
+    <div class="arow">${btn('mReset','Molecule reset now')}${btn('mIntro','Replay molecule intro')}</div>
+    <h4>Molecule upgrades</h4>${upBox('m')}`;
+  if(admTab==='x')h=`<h4>Accelerator</h4>${accOn()?'':'<p class="anote">Locked until Milestone 2. Unlock it in the Molecules tab.</p>'}${resBox('lvl')}${resBox('energy')}
+    <p class="anote">Level bonus: <b>+${Math.round(LVL_BONUS*acc.lvl*100)}%</b> particle gain · next level needs ${fmt(needFor(acc.lvl))} Energy.</p>
+    <div class="arow">${btn('xUp','+1 Level')}${btn('xZero','Reset accelerator','danger')}</div>`;
+  if(admTab==='w')h=`<h4>Game speed</h4><div class="seg" id="speedSeg">${[1,2,5,10,25].map(x=>`<button data-sp="${x}" aria-pressed="${x===speed}">${x}×</button>`).join('')}</div>
+    <h4>Particles on screen</h4><div class="arow">${btn('w20','Spawn 20')}${btn('w100','Spawn 100')}${btn('wGold','Spawn Golden')}${btn('wClear','Clear')}</div>
+    <h4>Screens</h4><div class="arow">${btn('vp','Particles')}${btn('vm','Molecules')}${btn('vx','Accelerator')}</div>`;
+  if(admTab==='s')h=`<h4>This slot</h4><div class="arow">${btn('sSave','Save now')}${btn('sExp','Export save')}${btn('sImp','Import save')}</div>
+    <h4>Shortcuts</h4><div class="arow">${btn('sAll','Unlock everything')}</div>
+    <p class="anote">Unlock everything: molecules, Milestone 2 and the accelerator, plus enough atoms and molecules to try every upgrade.</p>
+    <h4>Danger zone</h4><div class="arow">${btn('sWipe','Wipe this slot','danger')}</div>`;
+  $('admBody').innerHTML=h;
+}
+function admVals(){for(const el of $('admBody').querySelectorAll('[data-val]'))el.textContent=shown(el.dataset.val)}
+$('admTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){admTab=b.dataset.tab;renderAdmin()}};
+const ACTS={
+  p10k:()=>{count=Math.max(count,1e4)},
+  p1m:()=>{count=Math.max(count,Math.ceil((1e6/atomMult())**2*ATOM_AT))},
+  aReset:()=>{if(!atomGainT())return toast('Not enough particles for an atom reset');doReset();flash=1},
+  aIntro:()=>{setAdmin(false);startCine(true)},
+  mReset:()=>{if(!molGainT())return toast('Not enough atoms for a molecule reset');doMol()},
+  mIntro:()=>{setAdmin(false);startMolCine(true)},
+  xUp:()=>{acc.lvl++;acc.energy=0},
+  xZero:()=>{acc.lvl=0;acc.energy=0},
+  w20:()=>{for(let i=0;i<20;i++)spawn()},w100:()=>{for(let i=0;i<100;i++)spawn()},wGold:()=>spawn(true),wClear:()=>{parts.length=0},
+  vp:()=>setView('p'),vm:()=>setView('m'),vx:()=>setView('x'),
+  sSave:()=>{save()},sExp:()=>exportSave(),sImp:()=>pickImport(slot),
+  sAll:()=>{molUnlocked=true;resets=Math.max(resets,1);molTotT=Math.max(molTotT,200);molT=Math.max(molT,5000);msBought[1]=true;atomsT=Math.max(atomsT,1e8);toast('Everything unlocked')},
+  sWipe:()=>ask(`Wipe Slot ${slot+1}?`,'This erases all progress in this slot.','Wipe Slot',()=>{saves[slot]=null;writeSaves();startGame(slot,true);setAdmin(true);toast('Slot wiped')}),
+};
+$('admBody').addEventListener('click',e=>{
+  const t=e.target;
+  const r=t.closest('[data-res]');
+  if(r){const k=r.dataset.res,R=RES[k],v=parseAmt($('in-'+k).value);
+    if(!(v>=0)){toast('Type an amount, like 500, 2.5M or 1e30');return}
+    const cur=R.get();R.set(r.dataset.op==='add'?cur+v:r.dataset.op==='sub'?Math.max(0,cur-v):v);changed();return}
+  const d=t.closest('[data-lv]');
+  if(d){const u=UP.find(x=>x.id===d.dataset.lv);lv[u.id]=Math.max(0,Math.min(capOf(u)===Infinity?1e6:capOf(u),lv[u.id]+ +d.dataset.d));changed();return}
+  const s=t.closest('[data-lvset]');
+  if(s){const u=UP.find(x=>x.id===s.dataset.lvset),v=Math.floor(parseAmt($('lv-'+u.id).value));if(!(v>=0))return toast('Type a level number');lv[u.id]=Math.min(capOf(u)===Infinity?1e6:capOf(u),v);changed();return}
+  const mx=t.closest('[data-allmax]');if(mx){for(const u of UP)if(curOf(u)===mx.dataset.allmax)lv[u.id]=capOf(u)===Infinity?Math.max(lv[u.id],100):capOf(u);changed();return}
+  const z=t.closest('[data-allzero]');if(z){for(const u of UP)if(curOf(u)===z.dataset.allzero)lv[u.id]=0;changed();return}
+  const sp=t.closest('[data-sp]');if(sp){speed=+sp.dataset.sp;renderAdmin();return}
+  const a=t.closest('[data-act]');if(a&&ACTS[a.dataset.act]){ACTS[a.dataset.act]();if(mode==='play')changed()}
+});
+$('admBody').addEventListener('change',e=>{
+  const c=e.target.closest('[data-chk]');if(c){if(c.dataset.chk==='molUnlocked'){molUnlocked=c.checked;if(!molUnlocked)setView('p')}changed();return}
+  const m=e.target.closest('[data-ms]');if(m){msBought[+m.dataset.ms]=m.checked;changed()}
+});
+$('admBody').addEventListener('keydown',e=>{if(e.key==='Enter'){const box=e.target.closest('.ares');if(box){box.querySelector('[data-op="add"]').click()}else{const l=e.target.closest('.aup');if(l)l.querySelector('[data-lvset]').click()}}});
 addEventListener('keydown',e=>{if(DEV&&e.key==='`'&&mode==='play'&&e.target.tagName!=='INPUT'){e.preventDefault();setAdmin(!adminOpen())}});
 $('resumeBtn').onclick=()=>{mode='play';show(null)};
 $('saveBtn').onclick=()=>{save();$('pauseSub').textContent=`Slot ${slot+1} · Saved just now`};
@@ -1030,7 +1095,7 @@ function frame(now){
   if(mode==='play'){automation(real);accTick(dt)}
   // throttled UI updates
   earnT+=real;if(earnT>=.5){rate=rate*.4+(earnAcc/earnT)*.6;earnAcc=0;earnT=0;uiDirty=true}
-  if(uiDirty&&now-lastUI>100&&mode==='play'){uiDirty=false;lastUI=now;$('count').textContent=fmtC(count);$('cRate').textContent=rate>=.05?`+${fmtG(rate)}/s`:'';refreshShop();if(view==='x')updateAcc()}
+  if(uiDirty&&now-lastUI>100&&mode==='play'){uiDirty=false;lastUI=now;$('count').textContent=fmtC(count);$('cRate').textContent=rate>=.05?`+${fmtG(rate)}/s`:'';refreshShop();if(view==='x')updateAcc();if(adminOpen())admVals()}
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#fff';
   for(const s of stars){ctx.globalAlpha=.3+.35*Math.sin(time*1.4+s.t);ctx.fillRect(s.x*W-s.r,s.y*H-s.r,s.r*2,s.r*2)}
@@ -1368,7 +1433,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.2';
+const GAME_VERSION='1.0.3';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];

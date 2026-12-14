@@ -1,6 +1,16 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "notes": [
+    {
+      "version": "1.0.3",
+      "date": "December 14, 2026",
+      "changes": [
+        "New admin panel with tabs: Particles, Atoms, Molecules, Accelerator, World and Save.",
+        "Type any amount for any resource and Add, Remove or Set it. Short forms work: 5K, 2.5M, 1Qa, 1e30.",
+        "Set any upgrade to an exact level, or Max All and Reset All per section.",
+        "Toggle Molecules and milestones, run free resets, replay intros, set the accelerator level, change game speed up to 25x, and wipe or unlock a slot."
+      ]
+    },
     {
       "version": "1.0.2",
       "date": "December 14, 2026",
