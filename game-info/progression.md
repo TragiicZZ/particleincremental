@@ -1,6 +1,6 @@
 # Progression and formulas
 
-Generated from the game code (version 1.0.19).
+Generated from the game code (version 1.0.20).
 
 ## Particles
 - Spawn rate at the start: 0.5 per second (More Particles adds +20% of that per level).
@@ -17,7 +17,7 @@ Generated from the game code (version 1.0.19).
 - Resets particles and particle upgrades.
 
 ## Molecules (second reset)
-- Needs 1.00M atoms (owned plus what your atom reset would give).
+- Needs 1.00M atoms that you own (atoms from an atom reset you have not done yet do not count).
 - Your first molecule is always exactly 1.
 - After that: molecules = (atoms ÷ 1.00M) ^ 1/3, rounded down to 0.1. Example: 1.00M → 1, 8.00M → 2, 35.00M → 3.2, 1.00B → 10.
 - Resets particles, atoms, and all particle and atom upgrades.

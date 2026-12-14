@@ -1,6 +1,6 @@
 {
-  "version": "1.0.19",
+  "version": "1.0.20",
   "notes": [
-    "Overcap levels (the extra levels from milestones) are pricier: each one past an upgrade's normal max now stacks an extra \u00d72 on its cost, up from \u00d71.75."
+    "Molecule resets now count only the atoms you own. Atoms from an atom reset you haven't done yet no longer add to your molecule gain or to the \"+0.1 more at\" target."
   ]
 }

@@ -618,7 +618,7 @@ const ATOM_CAP2=5e10; // 5,000,000,000 atoms (in tenths)
 const atomCap=()=>molTotT<10?MOL_AT:MS[1]&&ms(1)?Infinity:ATOM_CAP2;
 const MOL_POW=1/3; // molecules = (atoms / 1M) ^ (1/3)
 const MOL_NEED=1e7; // 1,000,000 atoms (in tenths) for the first molecule
-const molBasisT=()=>atomsT+atomGainT(); // atoms you own plus what your atom reset would give
+const molBasisT=()=>atomsT; // only the atoms you own count toward molecules
 const molGainT=()=>{const b=molBasisT();if(b<MOL_NEED)return 0;if(molTotT<10)return 10; // the first molecule is always exactly 1
   return Math.floor((b/MOL_NEED)**MOL_POW*10+1e-9)}; // 8x the atoms gives 2x the molecules
 const nextMolAt=g=>Math.ceil(((g+1)/10-1e-9)**(1/MOL_POW)*MOL_NEED/10); // atoms needed for the next 0.1
@@ -724,7 +724,7 @@ function updateMol(){
   if(!molUnlocked)return;
   const g=molGainT(),b=molBasisT();
   $('molGain').textContent=`+${fa(g)} ${g===10?'Molecule':'Molecules'}`;
-  $('molNext').textContent=g&&molTotT<10?'Your first molecule is always exactly 1.':g?`+0.1 more at ${fmtC(nextMolAt(g))} atoms`:`Needs ${fmt(MOL_NEED/10)} atoms (owned plus your current atom reset). You have ${fa(b)}.`;
+  $('molNext').textContent=g&&molTotT<10?'Your first molecule is always exactly 1.':g?`+0.1 more at ${fmtC(nextMolAt(g))} atoms`:`Needs ${fmt(MOL_NEED/10)} atoms. You have ${fa(b)}.`;
   $('molBar').style.width=Math.min(100,b/MOL_NEED*100)+'%';
   $('molBtn').disabled=!g;$('molBtn').textContent=g?`Perform Molecule for ${fa(g)}`:'Not enough atoms yet';
   $('molFirst').classList.toggle('hide',molTotT>0);
@@ -1596,7 +1596,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.19';
+const GAME_VERSION='1.0.20';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
