@@ -1,6 +1,15 @@
 {
-  "version": "1.0.35",
+  "version": "1.0.36",
   "notes": [
+    {
+      "version": "1.0.36",
+      "date": "December 14, 2026",
+      "changes": [
+        "First Matter upgrades, 1 Matter each, so you choose which to get first:",
+        "Auto-Collide: the Particle Accelerator scores a Good collision for you on every crossing you don't hit yourself, even when you are on another screen. You can still go for Perfect hits.",
+        "Dense Energy: ×2 Energy in the Particle Accelerator."
+      ]
+    },
     {
       "version": "1.0.35",
       "date": "December 14, 2026",

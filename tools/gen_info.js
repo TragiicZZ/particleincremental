@@ -18,7 +18,7 @@ const C = {}; for (const n of ['BASE_EVERY','GOLD_CHANCE','GOLD_MULT','AUTO','GM
 const ver = (js.match(/const GAME_VERSION='([^']+)'/) || [])[1];
 const LIFE = (js.match(/const life=\(\)=>(\d+)/) || [])[1];
 
-const CUR = { p: 'Particles', a: 'Atoms', m: 'Molecules' };
+const CUR = { p: 'Particles', a: 'Atoms', m: 'Molecules', t: 'Matter' };
 const curOf = u => u.cur || 'p';
 const extra = u => u.max === Infinity || u.max === 1 || u.cur === 'm' || u.cur === 'q' ? 0 : 5 + (u.cur === 'a' ? (['a_collect', 'a_cspeed'].includes(u.id) ? 5 : 10) : 0) + (u.id === 'smult' ? 5 : 0);
 const costAt = (u, l) => Math.floor(u.base * u.mult ** l * (u.max !== Infinity && l >= u.max ? C.OVERCAP ** (l - u.max + 1) : 1));
@@ -41,7 +41,7 @@ let md = `# Upgrades\n\nGenerated from the game code (version ${ver}). Do not ed
   `In each table, **× vs previous** shows the real jump between levels, so you can see where it speeds up.\n\n`; }
 
 let csv = 'currency,upgrade,description,base cost,cost growth per level,max level,max with milestones,unlocks\n';
-for (const k of ['p', 'a', 'm']) {
+for (const k of ['p', 'a', 'm', 't']) {
   const list = UP.filter(u => curOf(u) === k);
   md += `## ${CUR[k]} upgrades\n\n| Upgrade | What it does | First cost | Cost × per level | Max level | Unlocks |\n|---|---|---|---|---|---|\n`;
   for (const u of list) {

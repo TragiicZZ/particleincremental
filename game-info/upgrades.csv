@@ -18,3 +18,5 @@ currency,upgrade,description,base cost,cost growth per level,max level,max with 
 "Molecules","Passive Atoms","Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level.","500","2.5","10","10","From the start"
 "Molecules","Auto-Buy Atom Upgrades","Automatically buys atom upgrades, cheapest first.","1000","1","1","1","From the start"
 "Molecules","Unlock Matter","Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 10% a minute.","1000","1","1","1","From the start"
+"Matter","Auto-Collide","The Particle Accelerator scores a Good collision for you on every crossing you do not hit yourself. You can still go for Perfect hits.","1","1","1","1","From the start"
+"Matter","Dense Energy","Doubles the Energy you gain in the Particle Accelerator.","1","1","1","1","From the start"

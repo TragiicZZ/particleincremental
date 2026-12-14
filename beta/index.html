@@ -351,6 +351,11 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
   .up.mol .lv{color:#7ff5d0}
   .up.mol .buy.ok{background:linear-gradient(180deg,#b9ffe9,#4fe0b6);color:#032a20}
   .up.mol .bmax.ok{border-color:#5af0c8;color:#b9ffe9}
+  .up.matu{border-color:rgba(255,122,217,.3);background:rgba(255,122,217,.05)}
+  .up.matu .lv{color:#ffb3ec}
+  .up.matu .buy.ok{background:linear-gradient(180deg,#ffd1f1,#ff7ad9);color:#3a0630}
+  .up.matu .bmax.ok{border-color:#ff7ad9;color:#ffd1f1}
+  #matUpList{display:flex;flex-direction:column;gap:10px}
   .btn.tog{width:100%;justify-content:flex-start;gap:12px;min-height:46px;color:var(--dim)}
   .tog .sw{width:40px;height:24px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .2s}
   .tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#cfd6f5;transition:transform .2s}
@@ -424,6 +429,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
   .matlist li{color:#ecd0e4!important}
   .feedrow{display:flex;gap:6px;margin:10px 0 6px}.feedrow .btn{flex:1;min-height:38px;padding:0 6px;font-size:13.5px;white-space:nowrap}
   .matfeed small{display:block}
+  .mattitle{margin:6px 2px 0;font:600 15px Inter,sans-serif;color:#ffe0f6}
   .matsoon{border:1px dashed rgba(255,122,217,.35);border-radius:14px;padding:14px;color:#d9b3cf!important}
   @media(min-width:760px) and (max-width:1199px){#matView{padding-right:362px}}
   @media(min-width:760px){#matPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
@@ -467,13 +473,14 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
         <div class="mgain matgain matfeed"><span>Feed molecules</span><small id="matFedTxt"></small><div class="bar"><i id="matFedBar"></i></div>
           <div class="feedrow"><button class="btn maty" data-feed=".1">Feed 10%</button><button class="btn maty" data-feed=".5">Feed 50%</button><button class="btn maty" data-feed="1">Feed All</button></div>
           <small id="matHave"></small></div>
+        <h3 class="mattitle">Matter upgrades</h3><div id="matUpList"></div>
         <ul class="mlist matlist">
           <li class="gain">Every 1,000 molecules fed adds 1% of a Matter per minute, up to 10% a minute</li>
           <li class="lose">Fed molecules are used up</li>
           <li class="gain">What you fed is kept through molecule resets</li>
           <li class="gain">Keeps forming while the game is minimized</li>
         </ul>
-        <div class="ms soon matsoon">Matter upgrades coming soon</div>
+        
       </div>
     </aside>
   </section>
@@ -743,14 +750,18 @@ const UP=[
   {id:'m_passive',cur:'m',name:'Passive Atoms',desc:'Every second, gain 1% of the atoms your atom reset would give, without resetting. +1% per level.',base:500,mult:2.5,max:10,eff:l=>`${l}% per second`},
   {id:'m_autoA',cur:'m',name:'Auto-Buy Atom Upgrades',desc:'Automatically buys atom upgrades, cheapest first.',base:1000,mult:1,max:1,tog:'a',eff:l=>l?'Owned':'Off'},
   {id:'m_matter',cur:'m',name:'Unlock Matter',desc:'Opens the Matter tab. Feed molecules into it and Matter slowly forms: 1% of a Matter per minute for every 1,000 molecules fed, up to 10% a minute.',base:1000,mult:1,max:1,eff:l=>l?'Unlocked':'Locked'},
+  /* Matter upgrades: paid in Matter, kept through every reset */
+  {id:'t_auto',cur:'t',name:'Auto-Collide',desc:'The Particle Accelerator scores a Good collision for you on every crossing you do not hit yourself. You can still go for Perfect hits.',base:1,mult:1,max:1,eff:l=>l?'Owned':'Off'},
+  {id:'t_energy',cur:'t',name:'Dense Energy',desc:'Doubles the Energy you gain in the Particle Accelerator.',base:1,mult:1,max:1,eff:l=>l?'×2 Energy':'×1 Energy'},
   {id:'a_xp',cur:'a',name:'Energy Surge',desc:'Each level adds +0.5× to the Energy you gain in the Particle Accelerator (not compounding).',base:15e9,mult:3,max:10,reqMs:1,eff:l=>xf(1+.5*l)},
   {id:'a_keep',cur:'a',name:'Keep Collector',desc:'Every reset starts you with a level 1 Particle Collector.',base:10,mult:1,max:1,eff:l=>l?'Starts at level 1':'Starts at level 0'},
 ];
 const isA=u=>u.cur==='a',isM=u=>u.cur==='m',curOf=u=>u.cur||'p';
-const have=u=>isA(u)?atomsT/10:isM(u)?molT/10:u.cur==='q'?acc.quarks:count;
+const have=u=>isA(u)?atomsT/10:isM(u)?molT/10:u.cur==='t'?matter:u.cur==='q'?acc.quarks:count;
 function pay(u,c){if(curOf(u)==='p'&&ms(2))return; // Milestone 3: particle upgrades are free
+  if(u.cur==='t'){matter-=c;return}
   if(isA(u))atomsT-=c*10;else if(isM(u))molT-=c*10;else if(u.cur==='q')acc.quarks-=c;else count-=c}
-const costLabel=(u,c)=>u.cur==='q'?`${fmtC(c)} ${c===1?'Quark':'Quarks'}`:isA(u)?`${fmtC(c)} ${c===1?'Atom':'Atoms'}`:isM(u)?`${fmtC(c)} ${c===1?'Molecule':'Molecules'}`:fmtC(c);
+const costLabel=(u,c)=>u.cur==='t'?`${fmtC(c)} Matter`:u.cur==='q'?`${fmtC(c)} ${c===1?'Quark':'Quarks'}`:isA(u)?`${fmtC(c)} ${c===1?'Atom':'Atoms'}`:isM(u)?`${fmtC(c)} ${c===1?'Molecule':'Molecules'}`:fmtC(c);
 const locked=u=>u.reqMs?!ms(u.reqMs):u.reqGem?!acc.found[u.reqGem]:u.req&&lv[u.req.id]<u.req.lv;
 // Levels past an upgrade's original cap (unlocked by milestones) cost an extra x2 for each level over
 const OVERCAP=2;
@@ -767,7 +778,7 @@ function renderShop(){
     <div class="top"><h3>${u.name}</h3><span class="lv"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked</span></div>
     <p>${u.desc}</p>
     ${u.reqMs?`<div class="req"><span>Unlocks with Milestone ${u.reqMs+1}: ${MS[u.reqMs].name} (the Particle Accelerator)</span></div>`:u.reqGem?`<div class="req"><span>Discover ${GEM[u.reqGem].name} particles in the accelerator to unlock</span></div>`:`<div class="req"><span>Reach ${UP.find(x=>x.id===u.req.id).name} level ${u.req.lv} to unlock</span><div class="bar"><i style="width:${lv[u.req.id]/u.req.lv*100}%"></i></div><small>${lv[u.req.id]} / ${u.req.lv}</small></div>`}
-  </div>`:`<div class="up${isA(u)?' atom':isM(u)?' mol':u.cur==='q'?' q':''}" id="up-${u.id}">
+  </div>`:`<div class="up${isA(u)?' atom':isM(u)?' mol':u.cur==='t'?' matu':u.cur==='q'?' q':''}" id="up-${u.id}">
     <div class="top"><h3>${u.name}</h3><span class="lv">${u.max!==Infinity&&lv[u.id]>=u.max&&lv[u.id]<capOf(u)?'<span class="oc">Overcap</span> ':''}Level ${lv[u.id]}${capOf(u)<Infinity?' / '+capOf(u):''}</span></div>
     <p>${u.desc}</p>
     ${hasAuto(u)?(()=>{const cf=acfg(u.id);return `<div class="acfg"><button class="mini${cf.on?' on':''}" data-aon="${u.id}" aria-pressed="${cf.on}" aria-label="Auto-buy ${u.name}"><span class="sw"></span>Auto</button><div class="pri" role="group" aria-label="Auto-buy priority">${PRI.map((p,i)=>`<button data-apri="${u.id}" data-p="${i}" aria-pressed="${cf.pri===i}"${cf.on?'':' disabled'}>${p}</button>`).join('')}</div></div>`})():''}
@@ -780,6 +791,7 @@ function renderShop(){
   if(L._tab===tab)L.scrollTop=st;L._tab=tab;
   if(fk)L.querySelector(fk)?.focus({preventScroll:true})}
   $('molUpList').innerHTML=UP.filter(isM).map(card).join('');
+  $('matUpList').innerHTML=UP.filter(u=>u.cur==='t').map(card).join('');
   refreshShop();
 }
 // write to the page only when the value differs: every write makes the browser redo style and layout
@@ -970,7 +982,7 @@ $('loadBtn').onclick=()=>{renderSlots();show('slotsScreen');$('backBtn').focus()
 $('backBtn').onclick=()=>show('title');
 function pause(){mode='paused';$('pCount').textContent=fmt(count);$('pTime').textContent=dur(played);$('pauseSub').textContent=`Slot ${slot+1} · Saved ${saves[slot]?ago(saves[slot].saved).replace(/^J/,'j'):'never'}`;show('pause');$('resumeBtn').focus()}
 $('menuBtn').onclick=pause;
-for(const id of ['upList','molUpList'])$(id).addEventListener('click',e=>{const ao=e.target.closest('[data-aon]');if(ao){const id=ao.dataset.aon;autoCfg[id]={...acfg(id),on:!acfg(id).on};dirty=true;renderShop();return}
+for(const id of ['upList','molUpList','matUpList'])$(id).addEventListener('click',e=>{const ao=e.target.closest('[data-aon]');if(ao){const id=ao.dataset.aon;autoCfg[id]={...acfg(id),on:!acfg(id).on};dirty=true;renderShop();return}
   const ap=e.target.closest('[data-apri]');if(ap){const id=ap.dataset.apri;autoCfg[id]={...acfg(id),pri:+ap.dataset.p};dirty=true;renderShop();return}
   const t=e.target.closest('[data-tog]');if(t){autoOn[t.dataset.tog]=!autoOn[t.dataset.tog];dirty=true;renderShop();return}const m=e.target.closest('[data-max]');if(m)return buyMax(m.dataset.max);const b=e.target.closest('[data-up]');if(b)buy(b.dataset.up)});
 /* ---------- Upgrades panel toggle ---------- */
@@ -1041,7 +1053,8 @@ function renderAdmin(){
     <p class="anote">Molecule reset right now gives <b>${fa(molGainT())}</b>.</p>
     <div class="arow">${btn('mReset','Molecule reset now')}${btn('mIntro','Replay molecule intro')}</div>
     <h4>Matter</h4>${resBox('matter')}${resBox('matFed')}<div class="arow">${btn('tIntro','Replay Matter intro')}${btn('vt','Matter screen')}</div>
-    <h4>Molecule upgrades</h4>${upBox('m')}`;
+    <h4>Molecule upgrades</h4>${upBox('m')}
+    <h4>Matter upgrades</h4>${upBox('t')}`;
   if(admTab==='x')h=`<h4>Accelerator</h4>${accOn()?'':'<p class="anote">Locked until Milestone 2. Unlock it in the Molecules tab.</p>'}${resBox('lvl')}${resBox('energy')}
     <p class="anote">Level bonus: <b>+${lvlPct()}%</b> particle gain · next level needs ${fmt(needFor(acc.lvl))} Energy.</p>
     <div class="arow">${btn('xUp','+1 Level')}${btn('xZero','Reset accelerator','danger')}</div>`;
@@ -1289,7 +1302,7 @@ function bgStep(dt){ // one small step of the idle game, with no drawing
   if(n>0){const room=Math.max(0,CAP.parts-parts.length),r=Math.min(n,room);for(let i=0;i<r;i++)spawn();if(lv.auto)overflow=Math.min(overflow+(n-r),rateAt()*2)}
   if(lv.auto)collectStep(dt);
   const L=life();for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.dx=p.x;if(p.age>=L)parts.splice(i,1)}
-  played+=dt;automation(dt);
+  played+=dt;automation(dt);accTick(dt);
 }
 function catchUp(gap){ // gap in seconds of game time
   if(mode!=='play'||gap<=0)return;
@@ -1301,7 +1314,7 @@ function catchUp(gap){ // gap in seconds of game time
       for(let k=0;k<N;k++){
         const grabs=lv.auto*AUTO*cSpeed()*(1+(lv.a_collect||0)),spawns=rateAt();
         if(grabs>0)count+=Math.min(grabs,spawns)*gainPer()*dt;
-        played+=dt;automation(dt);
+        played+=dt;automation(dt);accTick(dt);
       }
       parts.length=0;overflow=0;
     }
@@ -1483,7 +1496,7 @@ const accW=()=>2.1; // beam speed (radians per second); constant so the rhythm n
 const accWin=()=>.15; // Perfect window each side (radians); Good is 3x wider
 let accPhaseT=performance.now(),accRate=1;
 const comboMult=()=>Math.min(3,1+.1*combo);
-const xpMult=()=>(1+.5*(lv.a_xp||0))*[1,3,6][lv.m_energy||0]*(ms(2)?2:1); // Milestone 3 x2; Energy Surge (atom upgrade) x Energy Catalyst (molecule upgrade)
+const xpMult=()=>(1+.5*(lv.a_xp||0))*[1,3,6][lv.m_energy||0]*(ms(2)?2:1)*(lv.t_energy?2:1); // Milestone 3 x2; Energy Surge (atom upgrade) x Energy Catalyst (molecule upgrade)
 const pct=p=>p>=.1?(p*100).toFixed(0)+'%':p>=.01?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
 function gainEnergy(e){
   acc.energy+=e;let ups=0;const was=acc.lvl;
@@ -1495,9 +1508,29 @@ function gainEnergy(e){
     toast(`Accelerator Level ${acc.lvl}: +${lvlPct()}% particle gain`);renderShop()}
   dirty=true;
 }
+let autoCross=-1; // last crossing Auto-Collide has looked at
 function accTick(dt){
   if(!accOn())return;
   accAbs+=accW()*dt;accPhase=accAbs%(Math.PI*2);accPhaseT=performance.now();accRate=speed;
+  if(lv.t_auto)autoCollide();
+}
+// Auto-Collide: once the Perfect window of a crossing has passed without your own hit, it scores a Good hit
+function autoCollide(){
+  const latest=Math.floor((accAbs-accWin()*1.5)/Math.PI); // crossings whose auto moment has passed
+  if(autoCross<0||latest-autoCross>5000)autoCross=latest-1; // just switched on, or a long jump: start from now
+  let got=0,e=0,lastC=-1;
+  for(let c=autoCross+1;c<=latest;c++){if(c===lastCross)continue;const g=comboMult()*xpMult();combo++;e+=g;got++;lastCross=c;lastC=c}
+  autoCross=latest;
+  if(!got)return;
+  gainEnergy(e);
+  if(view==='x'&&mode==='play'&&!bgSim&&got<=2){
+    const pt=accPoint(lastC%2===1),ty=lastC%2===1?pt.y-90:pt.y+70;
+    rings.push({x:pt.x,y:pt.y,life:.5,hue:200});
+    for(let i=0;i<10&&pops.length<CAP.pops+60;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*160;pops.push({x:pt.x,y:pt.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.6,hue:200})}
+    texts.push({x:pt.x,y:ty,life:1,t:`Auto Good +${fmtG(e)} Energy${combo>1?` · ${combo} streak`:''}`,c:'#bfe6ff'});
+    $('accLast').textContent=`Auto-Collide: Good collision, +${fmtG(e)} Energy.`;
+  }
+  updateAcc();
 }
 function collide(){
   if(!accOn()||mode!=='play')return;
@@ -1808,7 +1841,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.35';
+const GAME_VERSION='1.0.36';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
