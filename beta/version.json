@@ -1,6 +1,13 @@
 {
-  "version": "1.0.22",
+  "version": "1.0.23",
   "notes": [
+    {
+      "version": "1.0.23",
+      "date": "December 14, 2026",
+      "changes": [
+        "The Particle Accelerator ring is now centered on the screen and sized to fit between the particle counter and the Level card, so the IMPACT labels no longer overlap anything."
+      ]
+    },
     {
       "version": "1.0.22",
       "date": "December 14, 2026",

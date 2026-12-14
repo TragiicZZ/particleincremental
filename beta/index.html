@@ -405,7 +405,8 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6
   .ms.soon{border-style:dashed;opacity:.6;text-align:center;font-size:14px;color:#a9cfc4}
   @media(min-width:760px) and (max-width:1199px){#molView{padding-right:362px}}
   @media(min-width:760px){#molPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
-  @media(min-width:760px){#accView{padding-right:362px}#accPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
+  @media(min-width:760px) and (max-width:1199px){#accView{padding-right:362px}}
+  @media(min-width:760px){#accPanel{top:84px;right:16px;bottom:16px;width:330px;border-radius:22px}}
   @media(max-width:759px){#molView .card{display:none}#molPanel{left:0;right:0;bottom:0;max-height:52vh;border-radius:22px 22px 0 0;border-bottom:0}}
   @media(max-width:759px){#accView .card{display:none}#accPanel{left:0;right:0;bottom:0;max-height:52vh;border-radius:22px 22px 0 0;border-bottom:0}}
   </style>
@@ -539,6 +540,8 @@ let W=0,H=0;
 let DPR=1,cRect=null,cRectT=0;
 function resize(){const d=Math.min(devicePixelRatio||1,2);DPR=d;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);cRect=null;TXT.clear();DOT.clear()}
 // where the counter is on screen; re-measured at most twice a second instead of once per beam
+let accCard=0,accCardT=0;
+function accCardTop(){const now=performance.now();if(now-accCardT>500){const c=document.querySelector('#accView .card');accCard=c&&c.offsetParent?c.getBoundingClientRect().top:0;accCardT=now}return accCard}
 function counterRect(){const now=performance.now();if(!cRect||now-cRectT>500){const r=document.querySelector('.counter').getBoundingClientRect(),n=$('count').getBoundingClientRect();cRect={left:r.left,width:r.width,bottom:r.bottom,cx:r.left+r.width/2,nx:n.left+n.width/2,nb:n.bottom};cRectT=now}return cRect}
 /* Drawing caches: each floating number and each colored dot is drawn once into a small image, then reused */
 const TXT=new Map(),DOT=new Map(),COL=new Map();
@@ -1426,7 +1429,11 @@ function updateAcc(){
 function renderDisc(){}
 function accLayout(){ // keep the ring clear of the top bar and the card below it
   const wide=W>=760,top=W<=520?200:150;
-  if(wide){const R=Math.max(80,Math.min((W-362)*.32,(H-top-215)/2-12));return{wide,cx:(W-346)/2,cy:top+R+14,R}}
+  if(wide){
+    // fit the ring (with its IMPACT labels) between the particle counter and the Level card below
+    const cb=counterRect().bottom||140,card=accCardTop()||H-215,center=W>=1200;
+    const R=Math.max(80,Math.min(center?W/2-392:(W-362)*.32,(card-cb-95)/2));
+    return{wide,cx:center?W/2:(W-346)/2,cy:cb+47+R,R}}
   const R=Math.max(60,Math.min(W*.36,(H*.48-top)/2-8));return{wide,cx:W/2,cy:top+R+14,R};
 }
 function accPoint(bottom){const L=accLayout();return{x:L.cx,y:bottom?L.cy+L.R:L.cy-L.R}}
@@ -1602,7 +1609,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.22';
+const GAME_VERSION='1.0.23';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
