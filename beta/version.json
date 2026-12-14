@@ -1,6 +1,176 @@
 {
-  "version": "1.0.20",
+  "version": "1.0.21",
   "notes": [
-    "Molecule resets now count only the atoms you own. Atoms from an atom reset you haven't done yet no longer add to your molecule gain or to the \"+0.1 more at\" target."
+    {
+      "version": "1.0.21",
+      "date": "December 14, 2026",
+      "changes": [
+        "Updates show up faster: the game now checks for a new version every 15 seconds (was every minute), and right away when you come back to the window.",
+        "Fixed the What's New popup and changelog not listing the changes from versions 1.0.10 to 1.0.20. The full history is back."
+      ]
+    },
+    {
+      "version": "1.0.20",
+      "date": "December 14, 2026",
+      "changes": [
+        "Molecule resets now count only the atoms you own. Atoms from an atom reset you haven't done yet no longer add to your molecule gain or to the \"+0.1 more at\" target."
+      ]
+    },
+    {
+      "version": "1.0.19",
+      "date": "December 14, 2026",
+      "changes": [
+        "Overcap levels (the extra levels from milestones) are pricier: each one past an upgrade's normal max now stacks an extra ×2 on its cost, up from ×1.75."
+      ]
+    },
+    {
+      "version": "1.0.18",
+      "date": "December 14, 2026",
+      "changes": [
+        "The screen no longer flashes when the collector grabs a golden particle. It still flashes when you tap one yourself."
+      ]
+    },
+    {
+      "version": "1.0.17",
+      "date": "December 14, 2026",
+      "changes": [
+        "Fixed Atomic Collection not showing: each collector grab takes all its particles at once again, so with 2 per grab you see two beams fire together (this broke in 1.0.11). Collection speed is unchanged."
+      ]
+    },
+    {
+      "version": "1.0.16",
+      "date": "December 14, 2026",
+      "changes": [
+        "The molecule and the molecule count card are now centered on the Molecules screen, lined up with the particle counter at the top."
+      ]
+    },
+    {
+      "version": "1.0.15",
+      "date": "December 14, 2026",
+      "changes": [
+        "Fixed the hint under the Reset for Atoms button (like \"Maximum reached. Press to unlock Molecules!\") spilling out of the button. Long hints now wrap onto a second line inside it."
+      ]
+    },
+    {
+      "version": "1.0.14",
+      "date": "December 14, 2026",
+      "changes": [
+        "Collector beams are now drawn as one stretched image instead of thick soft lines, which were very slow for the graphics card at full screen. They look the same.",
+        "Floating numbers and sparkles are handed to the graphics card once instead of every frame.",
+        "Testers: the Performance test now has separate Beams, Numbers and Sparkles switches."
+      ]
+    },
+    {
+      "version": "1.0.13",
+      "date": "December 14, 2026",
+      "changes": [
+        "Testers: new Performance test section in the admin menu (World tab). It shows real fps, how long the game's code takes per frame, and which graphics device is drawing the game, with switches to turn panel blur and effects off to find what is slowing things down."
+      ]
+    },
+    {
+      "version": "1.0.12",
+      "date": "December 14, 2026",
+      "changes": [
+        "Big smoothness fix: the Upgrades panel no longer rewrites every button ten times a second when nothing changed, which was making the whole page redo its layout and causing stutters.",
+        "The glowing Reset for Atoms button now pulses without repainting itself every frame. It looks the same."
+      ]
+    },
+    {
+      "version": "1.0.11",
+      "date": "December 14, 2026",
+      "changes": [
+        "Fixed the stop-start choppiness when the collector is grabbing particles as fast as they appear: beams and numbers now come out at a steady pace instead of in bursts.",
+        "The collector now grabs particles the moment they are ready, instead of saving up and taking them in clumps. It collects at the same rate as before."
+      ]
+    },
+    {
+      "version": "1.0.10",
+      "date": "December 14, 2026",
+      "changes": [
+        "Smoother effects when collecting a lot at once: the floating numbers and sparkles are now drawn from saved images instead of being redrawn from scratch every frame.",
+        "The collector beams no longer measure the screen for every single beam."
+      ]
+    },
+    {
+      "version": "1.0.9",
+      "date": "December 14, 2026",
+      "changes": [
+        "The particle counter and the atom reset button are now the same width, so their edges line up."
+      ]
+    },
+    {
+      "version": "1.0.8",
+      "date": "December 14, 2026",
+      "changes": [
+        "The atom reset button now lines up with the exact center of the particle counter."
+      ]
+    },
+    {
+      "version": "1.0.7",
+      "date": "December 14, 2026",
+      "changes": [
+        "The particle counter and the atom reset button are now visually centered: the number and the button text sit exactly in the middle.",
+        "The tap hint no longer overlaps the counter."
+      ]
+    },
+    {
+      "version": "1.0.6",
+      "date": "December 14, 2026",
+      "changes": [
+        "Fixed: the atom reset button no longer shifts off-center when the Upgrades panel is open. It now lines up with your particle counter."
+      ]
+    },
+    {
+      "version": "1.0.5",
+      "date": "December 14, 2026",
+      "changes": [
+        "The game now keeps running while minimized or covered by other windows: your collector, spawns, auto-buyers and passive atoms keep going.",
+        "Coming back after a long time adds what you earned while away, with a short summary."
+      ]
+    },
+    {
+      "version": "1.0.4",
+      "date": "December 14, 2026",
+      "changes": [
+        "Save codes: Export Save Code gives you a short code to copy, and Import Save Code loads one. No files needed.",
+        "Codes can be pasted into any slot, and the game asks before replacing a save."
+      ]
+    },
+    {
+      "version": "1.0.3",
+      "date": "December 14, 2026",
+      "changes": [
+        "New admin panel with tabs: Particles, Atoms, Molecules, Accelerator, World and Save.",
+        "Type any amount for any resource and Add, Remove or Set it. Short forms work: 5K, 2.5M, 1Qa, 1e30.",
+        "Set any upgrade to an exact level, or Max All and Reset All per section.",
+        "Toggle Molecules and milestones, run free resets, replay intros, set the accelerator level, change game speed up to 25x, and wipe or unlock a slot."
+      ]
+    },
+    {
+      "version": "1.0.2",
+      "date": "December 14, 2026",
+      "changes": [
+        "Test",
+        "Beta: the admin menu is now always available (wrench button, or the ` key)."
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "date": "December 14, 2026",
+      "changes": [
+        "New: Export Save and Import Save in the pause menu, and Import Save File on the Load Game screen. Send your save to a friend or keep a backup.",
+        "The game now opens instantly with the version you have, then offers updates with an Update Now button."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "December 14, 2026",
+      "changes": [
+        "Particle Incremental is now a Windows app!",
+        "Particles, atoms, molecules, milestones and the Particle Accelerator leveling system.",
+        "The game updates itself: new versions show Update Now and a changelog, and your save is always kept.",
+        "Plays offline after the first launch."
+      ]
+    }
   ]
 }
