@@ -6,7 +6,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SWAPS = [  # (main text, beta text)
     ("const KEY='pidle.saves'", "const KEY='pidle.beta.saves'"),
     ("let DEV=false;try{", "let DEV=true;try{"),
-    ("if(!DEV)$('adminBtn').classList.add('hide');", "if(!DEV)$('adminBtn').classList.add('hide');/*beta: admin always on*/"),
+    ("if(!DEV)$('adminBtn').classList.add('hide');", "DEV=true; // beta: admin always on\nif(!DEV)$('adminBtn').classList.add('hide');"),
     ("localStorage.getItem('pidle.seenVersion')", "localStorage.getItem('pidle.beta.seenVersion')"),
     ("localStorage.setItem('pidle.seenVersion'", "localStorage.setItem('pidle.beta.seenVersion'"),
     ("caches.open('particle-incremental-game')", "caches.open('particle-incremental-beta')"),
