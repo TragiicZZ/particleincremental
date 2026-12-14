@@ -1,7 +1,7 @@
 {
-  "version": "1.0.11",
+  "version": "1.0.12",
   "notes": [
-    "Fixed the stop-start choppiness when the collector is grabbing particles as fast as they appear: beams and numbers now come out at a steady pace instead of in bursts.",
-    "The collector now grabs particles the moment they are ready, instead of saving up and taking them in clumps. It collects at the same rate as before."
+    "Big smoothness fix: the Upgrades panel no longer rewrites every button ten times a second when nothing changed, which was making the whole page redo its layout and causing stutters.",
+    "The glowing Reset for Atoms button now pulses without repainting itself every frame. It looks the same."
   ]
 }
