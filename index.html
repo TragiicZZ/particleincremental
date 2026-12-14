@@ -55,6 +55,8 @@ footer{color:#6b7199;font-size:13px;margin-top:20px}
 <footer>Made by TragiicZZ</footer>
 <script>
 {
+  // clean up the old root offline helper from before the game moved to play/
+  if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(!r.scope.includes('/play/'))r.unregister()}));
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   fetch('play/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
     document.getElementById('ver').textContent=j.version;
