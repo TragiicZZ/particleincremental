@@ -1,7 +1,7 @@
 {
-  "version": "1.0.10",
+  "version": "1.0.11",
   "notes": [
-    "Smoother effects when collecting a lot at once: the floating numbers and sparkles are now drawn from saved images instead of being redrawn from scratch every frame.",
-    "The collector beams no longer measure the screen for every single beam."
+    "Fixed the stop-start choppiness when the collector is grabbing particles as fast as they appear: beams and numbers now come out at a steady pace instead of in bursts.",
+    "The collector now grabs particles the moment they are ready, instead of saving up and taking them in clumps. It collects at the same rate as before."
   ]
 }

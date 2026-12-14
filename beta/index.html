@@ -1055,6 +1055,11 @@ function collect(px,py){
 /* ---------- Performance helpers ----------
    Effects are capped so huge speeds stay smooth; income is always counted in full. */
 const beams=[],CAP={parts:160,pops:260,texts:36,beams:24,rings:40};
+/* Collector effects are let through at a steady pace that stays just under the on-screen limits.
+   Without this, the limit fills in a split second, everything after is skipped until the old ones fade,
+   and then a new wave starts: that stop-start rhythm is what looked choppy. */
+const fxTok={b:0,t:0};
+function fxRefill(dt){fxTok.b=Math.min(fxTok.b+dt*CAP.beams/.45*.9,2);fxTok.t=Math.min(fxTok.t+dt*CAP.texts/.9*.9,2)}
 let overflow=0;            // particles that spawned while the screen was full; the collector can still grab them
 let uiDirty=false,lastUI=0; // counter and shop refresh at most 10 times a second
 let earnAcc=0,earnT=0,rate=0;
@@ -1094,17 +1099,18 @@ function reward(p,auto,visual){
   if(p.kind==='rainbow')atomsT+=Math.floor(atomGainT()*.01); // rainbow: also 1% of your atom reset
   if(!auto){$('count').animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:180});$('hint').style.opacity=0}
   if(!visual)return;
-  if(auto&&beams.length<CAP.beams){const r=counterRect();beams.push({x1:r.nx,y1:r.nb+18,x2:p.x,y2:p.y,life:.45,hue:p.hue})}
+  if(auto&&fxTok.b>=1&&beams.length<CAP.beams){fxTok.b--;const r=counterRect();beams.push({x1:r.nx,y1:r.nb+18,x2:p.x,y2:p.y,life:.45,hue:p.hue})}
   const big=p.golden||!!p.kind;
   if(big){flash=.25;for(let i=0;i<3;i++)rings.push({x:p.x,y:p.y,life:.4+i*.15,hue:p.kind==='rainbow'?(time*200)%360:p.hue})}
   const n=big?40:auto?4:12;
   for(let i=0;i<n&&pops.length<CAP.pops;i++){const a=Math.random()*Math.PI*2,s=60+Math.random()*140;pops.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,hue:p.hue})}
   if(rings.length<CAP.rings)rings.push({x:p.x,y:p.y,life:.4,hue:p.hue});
-  if(big||!auto||texts.length<CAP.texts)texts.push({x:p.x,y:p.y,life:big?1.6:.9,t:'+'+fmtG(g),big,c:gem?`hsl(${p.kind==='rainbow'?(time*200)%360:gem.hue},90%,75%)`:null});
+  if(big||!auto||(fxTok.t>=1&&texts.length<CAP.texts&&fxTok.t--))texts.push({x:p.x,y:p.y,life:big?1.6:.9,t:'+'+fmtG(g),big,c:gem?`hsl(${p.kind==='rainbow'?(time*200)%360:gem.hue},90%,75%)`:null});
 }
 // collector: grabs up to `want` particles in one pass, oldest first (the array is in spawn order)
+let visAcc=0; // how many grabs may still show a beam/number; refills at the old rate (6 per collector tick)
 function autoBatch(want){
-  let taken=0,vis=view==='p'&&!bgSim?6:0;
+  let taken=0,vis=view==='p'&&!bgSim?Math.floor(visAcc):0;const vis0=vis;
   // golden particles first (with Golden Collector), then the rest, oldest first
   const pass=ok=>{const keep=[];for(const p of parts){if(taken<want&&ok(p)&&p.age>.15){taken++;reward(p,true,vis-->0)}else keep.push(p)}parts.splice(0,parts.length,...keep)};
   if(GEMS.some(g=>gemAuto(g.id)))pass(p=>p.kind&&gemAuto(p.kind)); // gems whose next tier is discovered
@@ -1114,6 +1120,7 @@ function autoBatch(want){
     const v=Math.min(Math.floor(overflow),want-taken);overflow-=v;taken+=v;
     earn(gainPer()*v);dirty=true;uiDirty=true;
   }
+  visAcc-=Math.min(vis0,Math.max(0,vis0-Math.max(vis,0)));
   return taken;
 }
 cv.addEventListener('pointerdown',e=>collect(e.clientX,e.clientY));
@@ -1132,11 +1139,20 @@ function sprite(h){
 let last=performance.now(),time=0,autoT=0,bgSim=false,bgCatch=false;
 /* ---------- Progress while minimized or covered ----------
    The window's animation loop pauses when it is hidden, so time that passes without frames is simulated here. */
+/* Collector: it can take (grabs per second x particles per grab) particles each second.
+   That capacity is spent the moment particles are ready, instead of in bursts once per tick,
+   so beams and numbers flow evenly even when there are not enough particles to keep it busy. */
+function collectStep(dt){
+  const per=1+(lv.a_collect||0),rate=lv.auto*AUTO*cSpeed();
+  autoT+=dt*rate*per;
+  visAcc=Math.min(visAcc+dt*rate*Math.min(per,6),6);
+  if(autoT>=1){const got=autoBatch(Math.floor(autoT));autoT-=got}
+  autoT=Math.min(autoT,per); // store at most one unused grab, so it never runs faster than its rate
+}
 function bgStep(dt){ // one small step of the idle game, with no drawing
   spawnT+=dt;const every=1/rateAt(lv.more),n=Math.floor(spawnT/every);spawnT-=n*every;
   if(n>0){const room=Math.max(0,CAP.parts-parts.length),r=Math.min(n,room);for(let i=0;i<r;i++)spawn();if(lv.auto)overflow=Math.min(overflow+(n-r),rateAt()*2)}
-  if(lv.auto){autoT+=dt*lv.auto*AUTO*cSpeed();const ticks=Math.floor(autoT);
-    if(ticks>0){const per=1+(lv.a_collect||0),want=ticks*per,got=autoBatch(want);autoT-=Math.ceil(got/per);autoT=Math.min(autoT,1)}}
+  if(lv.auto)collectStep(dt);
   const L=life();for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.dx=p.x;if(p.age>=L)parts.splice(i,1)}
   played+=dt;automation(dt);
 }
@@ -1178,15 +1194,8 @@ function frame(now){
       for(let i=0;i<real2;i++)spawn();
       if(mode==='play'&&lv.auto)overflow=Math.min(overflow+(n-real2),rateAt()*2); // hold up to 2 seconds of overflow
     }
-    if(mode==='play'&&lv.auto){
-      autoT+=dt*lv.auto*AUTO*cSpeed();
-      const ticks=Math.floor(autoT);
-      if(ticks>0){
-        const per=1+(lv.a_collect||0),want=ticks*per,got=autoBatch(want);
-        autoT-=Math.ceil(got/per);   // only spend the grabs that were used
-        autoT=Math.min(autoT,1);      // store at most one unused grab, so it never runs faster than its rate
-      }
-    }
+    fxRefill(dt);
+    if(mode==='play'&&lv.auto)collectStep(dt);
   }
   if(mode==='play'){automation(real);accTick(dt)}
   // throttled UI updates
@@ -1530,7 +1539,7 @@ function drawCine(dt){
   drawFlash(dt);
 }
 /* ---------- Version and live updates ---------- */
-const GAME_VERSION='1.0.10';
+const GAME_VERSION='1.0.11';
 $('verLabel').textContent='Version '+GAME_VERSION;
 // version.json holds the newest version and the changelog: {"version":"1.0.1","notes":[{"version":"1.0.1","date":"...","changes":["..."]}]}
 let notes=[];
